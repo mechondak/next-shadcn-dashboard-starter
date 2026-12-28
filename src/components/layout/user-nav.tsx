@@ -21,7 +21,7 @@ export function UserNav() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant='ghost' className='relative h-8 w-8 rounded-full' />}>
-        <UserAvatarProfile user={{ fullName: user.name, imageUrl: user.image, emailAddresses: user.email ? [{ emailAddress: user.email }] : [] }} />
+        <UserAvatarProfile user={{ fullName: user.name, imageUrl: user.image ?? undefined, emailAddresses: user.email ? [{ emailAddress: user.email }] : [] }} />
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-56' align='end' sideOffset={10}>
         <DropdownMenuGroup><DropdownMenuLabel className='font-normal'>
