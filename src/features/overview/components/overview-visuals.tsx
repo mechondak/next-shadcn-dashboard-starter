@@ -14,7 +14,7 @@ const flow = [
   { title: 'گزارش پیشرفت', caption: 'معلم و خانواده', status: 'توسعه بعدی' }
 ] as const;
 
-function MetricCard({ label, value, hint, icon, accent }: { label: string; value: number; hint: string; icon: string; accent: string }) {
+function MetricCard({ label, value, hint, icon, accent }: { label: string; value: number | null; hint: string; icon: string; accent: string }) {
   return (
     <article className='relative min-w-0 overflow-hidden rounded-2xl border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'>
       <div className={'absolute inset-x-0 top-0 h-1 bg-gradient-to-l ' + accent} />
@@ -22,7 +22,7 @@ function MetricCard({ label, value, hint, icon, accent }: { label: string; value
         <span className='text-xs font-medium text-muted-foreground'>{label}</span>
         <span className='flex size-9 items-center justify-center rounded-xl bg-muted text-base'>{icon}</span>
       </div>
-      <p className='mt-3 text-2xl font-black tabular-nums tracking-tight sm:text-3xl'>{number.format(value)}</p>
+      <p className='mt-3 text-2xl font-black tabular-nums tracking-tight sm:text-3xl'>{value === null ? '—' : number.format(value)}</p>
       <p className='mt-1 text-[11px] leading-5 text-muted-foreground'>{hint}</p>
     </article>
   );
@@ -30,10 +30,10 @@ function MetricCard({ label, value, hint, icon, accent }: { label: string; value
 
 function MetricsSummary({ metrics }: { metrics: OverviewMetrics | null }) {
   const cards = [
-    { label: 'دانش‌آموزان فعال', value: metrics?.totalStudents ?? 0, hint: 'پروفایل فعال در پایگاه دانوب', icon: '◉', accent: 'from-sky-500/70 to-transparent' },
-    { label: 'کتاب‌های درسی', value: metrics?.totalBooks ?? 0, hint: 'منابع ثبت‌شده در مخزن', icon: '▤', accent: 'from-violet-500/70 to-transparent' },
-    { label: 'مهارت‌های آموزشی', value: metrics?.totalSkills ?? 0, hint: (metrics?.activeSkills ?? 0) + ' مهارت فعال · ' + (metrics?.draftSkills ?? 0) + ' پیش‌نویس', icon: '⌘', accent: 'from-amber-500/70 to-transparent' },
-    { label: 'شواهد یادگیری', value: metrics?.evidenceCount ?? 0, hint: 'ثبت‌شده از تمرین و ارزیابی', icon: '↗', accent: 'from-emerald-500/70 to-transparent' }
+    { label: 'دانش‌آموزان فعال', value: metrics ? metrics.totalStudents : null, hint: metrics ? 'پروفایل فعال در پایگاه دانوب' : 'اتصال داده برقرار نیست', icon: '◉', accent: 'from-sky-500/70 to-transparent' },
+    { label: 'کتاب‌های درسی', value: metrics ? metrics.totalBooks : null, hint: metrics ? 'منابع ثبت‌شده در مخزن' : 'اتصال داده برقرار نیست', icon: '▤', accent: 'from-violet-500/70 to-transparent' },
+    { label: 'مهارت‌های آموزشی', value: metrics ? metrics.totalSkills : null, hint: metrics ? (metrics.activeSkills) + ' مهارت فعال · ' + (metrics.draftSkills) + ' پیش‌نویس' : 'اتصال داده برقرار نیست', icon: '⌘', accent: 'from-amber-500/70 to-transparent' },
+    { label: 'شواهد یادگیری', value: metrics ? metrics.evidenceCount : null, hint: metrics ? 'ثبت‌شده از تمرین و ارزیابی' : 'اتصال داده برقرار نیست', icon: '↗', accent: 'from-emerald-500/70 to-transparent' }
   ];
   return (
     <section className='grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4'>
@@ -60,7 +60,7 @@ function TrendChart({ metrics }: { metrics: OverviewMetrics | null }) {
           <h2 className='font-semibold'>روند شواهد یادگیری</h2>
           <p className='mt-1 text-xs leading-6 text-muted-foreground'>تعداد شواهد ثبت‌شده در شش ماه اخیر؛ بر اساس داده مستقیم پایگاه.</p>
         </div>
-        <span className='rounded-full border border-dashed px-3 py-1 text-[11px] text-muted-foreground'>{hasEvidence ? 'داده واقعی' : 'در انتظار ثبت شواهد'}</span>
+        <span className='rounded-full border border-dashed px-3 py-1 text-[11px] text-muted-foreground'>{!metrics ? 'اتصال داده برقرار نیست' : hasEvidence ? 'داده واقعی' : 'در انتظار ثبت شواهد'}</span>
       </div>
       <div className='relative mt-5 h-44 w-full overflow-hidden rounded-xl bg-muted/20 sm:h-52' role='img' aria-label='نمودار تعداد شواهد یادگیری در شش ماه اخیر'>
         <svg viewBox='0 0 720 210' preserveAspectRatio='none' className='h-full w-full'>
@@ -72,8 +72,8 @@ function TrendChart({ metrics }: { metrics: OverviewMetrics | null }) {
             <span className='flex size-10 items-center justify-center rounded-full border bg-card text-primary'>
               <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M3 3v18h18'/><path d='m7 14 4-4 3 3 6-7'/></svg>
             </span>
-            <p className='mt-2 text-sm font-semibold'>هنوز شواهدی ثبت نشده است</p>
-            <p className='mt-1 max-w-xs text-xs leading-5 text-muted-foreground'>پس از شروع فعالیت آموزشی، روند واقعی اینجا به‌روزرسانی می‌شود.</p>
+            <p className='mt-2 text-sm font-semibold'>{metrics ? 'هنوز شواهدی ثبت نشده است' : 'داده‌ها در دسترس نیستند'}</p>
+            <p className='mt-1 max-w-xs text-xs leading-5 text-muted-foreground'>{metrics ? 'پس از شروع فعالیت آموزشی، روند واقعی اینجا به‌روزرسانی می‌شود.' : 'پس از برقراری اتصال امن به پایگاه، نمودار فعال می‌شود.'}</p>
           </div>
         )}
       </div>
@@ -134,7 +134,7 @@ function GradeDistributionChart({ metrics }: { metrics: OverviewMetrics | null }
           </div>
         ))}
       </div>
-      {(metrics?.totalStudents ?? 0) === 0 && <p className='mt-3 text-center text-xs text-muted-foreground'>هنوز دانش‌آموز فعالی ثبت نشده است.</p>}
+      {(metrics?.totalStudents ?? 0) === 0 && <p className='mt-3 text-center text-xs text-muted-foreground'>{metrics ? 'هنوز دانش‌آموز فعالی ثبت نشده است.' : 'اتصال پایگاه داده برقرار نیست.'}</p>}
     </section>
   );
 }
@@ -163,7 +163,7 @@ function MasteryStatusChart({ metrics }: { metrics: OverviewMetrics | null }) {
           </div>
         </div>
         <ul className='grid w-full grid-cols-2 gap-3 text-[11px] sm:w-auto sm:grid-cols-1'>
-          {items.length ? items.map((item) => <li key={item.status} className='flex items-center gap-2'><i className='size-2.5 rounded-full' style={{ background: item.color }} /><span className='text-muted-foreground'>{item.label}</span><strong className='ms-auto tabular-nums'>{number.format(item.count)}</strong></li>) : <li className='col-span-2 text-center leading-6 text-muted-foreground sm:col-span-1'>پس از ثبت اولین شواهد، وضعیت تسلط نمایش داده می‌شود.</li>}
+          {items.length ? items.map((item) => <li key={item.status} className='flex items-center gap-2'><i className='size-2.5 rounded-full' style={{ background: item.color }} /><span className='text-muted-foreground'>{item.label}</span><strong className='ms-auto tabular-nums'>{number.format(item.count)}</strong></li>) : <li className='col-span-2 text-center leading-6 text-muted-foreground sm:col-span-1'>{metrics ? 'پس از ثبت اولین شواهد، وضعیت تسلط نمایش داده می‌شود.' : 'اتصال پایگاه داده برقرار نیست.'}</li>}
         </ul>
       </div>
     </section>
@@ -173,10 +173,10 @@ function MasteryStatusChart({ metrics }: { metrics: OverviewMetrics | null }) {
 function LearningFlow({ metrics }: { metrics: OverviewMetrics | null }) {
   const steps = flow.map((step, index) => ({
     ...step,
-    status: index === 0 ? number.format(metrics?.totalBooks ?? 0) + ' کتاب ثبت‌شده' :
-      index === 1 ? number.format(metrics?.draftSkills ?? 0) + ' مهارت پیش‌نویس' :
-      index === 2 ? number.format(metrics?.totalStudents ?? 0) + ' پروفایل فعال' :
-      index === 4 ? number.format(metrics?.evidenceCount ?? 0) + ' شاهد ثبت‌شده' : step.status
+    status: index === 0 ? (metrics ? number.format(metrics.totalBooks) + ' کتاب ثبت‌شده' : 'در انتظار اتصال پایگاه') :
+      index === 1 ? (metrics ? number.format(metrics.draftSkills) + ' مهارت پیش‌نویس' : 'در انتظار اتصال پایگاه') :
+      index === 2 ? (metrics ? number.format(metrics.totalStudents) + ' پروفایل فعال' : 'در انتظار اتصال پایگاه') :
+      index === 4 ? (metrics ? number.format(metrics.evidenceCount) + ' شاهد ثبت‌شده' : 'در انتظار اتصال پایگاه') : step.status
   }));
   return (
     <section className='min-w-0 rounded-2xl border bg-card p-4 sm:p-5'>
@@ -214,10 +214,10 @@ export function OverviewVisuals({ metrics }: { metrics: OverviewMetrics | null }
 
 export function OverviewModuleCards({ metrics }: { metrics: OverviewMetrics | null }) {
   const modules = [
-    { title: 'محتوای درسی', detail: number.format(metrics?.totalBooks ?? 0) + ' کتاب ثبت شده؛ مخزن خصوصی آماده است و اتصال پردازش به پنل در ادامه انجام می‌شود.', state: 'زیرساخت آماده', tone: 'info' },
-    { title: 'نقشه مهارت‌ها', detail: number.format(metrics?.draftSkills ?? 0) + ' مهارت پیش‌نویس و ' + number.format(metrics?.activeSkills ?? 0) + ' مهارت فعال؛ انتشار منوط به بازبینی منبع رسمی است.', state: 'نیازمند بازبینی', tone: 'warning' },
-    { title: 'هویت دانش‌آموز', detail: number.format(metrics?.totalStudents ?? 0) + ' پروفایل فعال در پایگاه؛ اتصال مدیریت و جزئیات دانش‌آموز در حال توسعه است.', state: 'API توسعه آماده', tone: 'success' },
-    { title: 'شواهد و تسلط', detail: number.format(metrics?.evidenceCount ?? 0) + ' شاهد و ' + number.format(metrics?.masteryCount ?? 0) + ' رکورد تسلط؛ رابط ثبت و پایش در حال اتصال است.', state: 'API توسعه آماده', tone: 'success' }
+    { title: 'محتوای درسی', detail: metrics ? number.format(metrics.totalBooks) + ' کتاب ثبت شده؛ مخزن خصوصی آماده است و اتصال پردازش به پنل در ادامه انجام می‌شود.' : 'اتصال پایگاه برقرار نیست؛ وضعیت منابع پس از اتصال نمایش داده می‌شود.', state: 'زیرساخت آماده', tone: 'info' },
+    { title: 'نقشه مهارت‌ها', detail: metrics ? number.format(metrics.draftSkills) + ' مهارت پیش‌نویس و ' + number.format(metrics.activeSkills) + ' مهارت فعال؛ انتشار منوط به بازبینی منبع رسمی است.' : 'اتصال پایگاه برقرار نیست؛ وضعیت مهارت‌ها قابل خواندن نیست.', state: 'نیازمند بازبینی', tone: 'warning' },
+    { title: 'هویت دانش‌آموز', detail: metrics ? number.format(metrics.totalStudents) + ' پروفایل فعال در پایگاه؛ اتصال مدیریت و جزئیات دانش‌آموز در حال توسعه است.' : 'اتصال پایگاه برقرار نیست؛ وضعیت پروفایل‌ها قابل خواندن نیست.', state: 'API توسعه آماده', tone: 'success' },
+    { title: 'شواهد و تسلط', detail: metrics ? number.format(metrics.evidenceCount) + ' شاهد و ' + number.format(metrics.masteryCount) + ' رکورد تسلط؛ رابط ثبت و پایش در حال اتصال است.' : 'اتصال پایگاه برقرار نیست؛ داده‌های یادگیری در دسترس نیستند.', state: 'API توسعه آماده', tone: 'success' }
   ];
   return (
     <section className='space-y-3'>
