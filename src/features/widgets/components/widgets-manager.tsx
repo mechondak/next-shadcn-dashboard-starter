@@ -51,7 +51,7 @@ export default function WidgetsManager() {
     setEnabled((current) => current.includes(widget.id) ? current.filter((id) => id !== widget.id) : [...current, widget.id]);
   }
 
-  function save() {
+  function move(id: string, direction: -1 | 1) {\n    setSaved(false);\n    setEnabled((current) => {\n      const index = current.indexOf(id);\n      const target = index + direction;\n      if (index < 0 || target < 0 || target >= current.length) return current;\n      const next = [...current];\n      [next[index], next[target]] = [next[target], next[index]];\n      return next;\n    });\n  }\n\n  function save() {
     try {
       window.localStorage.setItem('danoob.dashboard.widgets.v1', JSON.stringify(enabled));
       setSaved(true);
@@ -98,7 +98,7 @@ export default function WidgetsManager() {
           <div className='flex items-center justify-between'><h3 className='font-semibold'>چیدمان انتخابی</h3><span className='text-xs text-muted-foreground'>{new Intl.NumberFormat('fa-IR').format(selected.length)} مورد</span></div>
           <p className='mt-1 text-xs leading-6 text-muted-foreground'>این فهرست، ویجت‌هایی را نشان می‌دهد که در تنظیمات این مرورگر انتخاب کرده‌ای.</p>
           <div className='mt-4 space-y-2'>
-            {selected.length ? selected.map((widget, index) => <div key={widget.id} className='flex items-center gap-2 rounded-xl border bg-background p-3'><span className='flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs tabular-nums'>{new Intl.NumberFormat('fa-IR').format(index + 1)}</span><span className='min-w-0 flex-1 text-xs font-medium'>{widget.title}</span><button aria-label={'حذف ' + widget.title} onClick={() => toggle(widget)} className='rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground'>×</button></div>) : <div className='rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground'>هنوز ویجتی انتخاب نشده است.</div>}
+            {selected.length ? selected.map((widget, index) => <div key={widget.id} className='flex items-center gap-2 rounded-xl border bg-background p-3'><span className='flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs tabular-nums'>{new Intl.NumberFormat('fa-IR').format(index + 1)}</span><span className='min-w-0 flex-1 text-xs font-medium'>{widget.title}</span><div className='flex shrink-0 items-center gap-1'><button aria-label={'انتقال ' + widget.title + ' به بالا'} disabled={index === 0} onClick={() => move(widget.id, -1)} className='rounded-md px-1.5 py-1 text-muted-foreground hover:bg-muted disabled:opacity-30'>↑</button><button aria-label={'انتقال ' + widget.title + ' به پایین'} disabled={index === selected.length - 1} onClick={() => move(widget.id, 1)} className='rounded-md px-1.5 py-1 text-muted-foreground hover:bg-muted disabled:opacity-30'>↓</button><button aria-label={'حذف ' + widget.title} onClick={() => toggle(widget)} className='rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground'>×</button></div></div>) : <div className='rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground'>هنوز ویجتی انتخاب نشده است.</div>}
           </div>
           <button onClick={save} disabled={!ready} className='mt-4 h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50'>ذخیره تنظیمات</button>
           {saved && <p role='status' className='mt-2 text-center text-xs text-emerald-600'>تنظیمات این مرورگر ذخیره شد.</p>}
