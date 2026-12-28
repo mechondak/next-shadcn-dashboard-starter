@@ -15,6 +15,7 @@ export type OverviewMetrics = {
   skillsByStatus: Array<{ status: string; count: number }>;
   studentsByGrade: Array<{ grade: number; count: number }>;
   masteryByStatus: Array<{ status: string; count: number }>;
+  evidenceTrend: Array<{ month: string; count: number }>;
 };
 
 export async function getOverviewMetrics(): Promise<OverviewMetrics | null> {
@@ -45,7 +46,21 @@ export async function getOverviewMetrics(): Promise<OverviewMetrics | null> {
         COALESCE((
           SELECT json_agg(json_build_object('status', status, 'count', total) ORDER BY status)
           FROM (SELECT status, count(*)::int AS total FROM danoob.student_skill_mastery GROUP BY status) AS grouped_mastery
-        ), '[]'::json) AS mastery_by_status
+        ), '[]'::json) AS mastery_by_status,
+        COALESCE((
+          SELECT json_agg(json_build_object('month', to_char(month_start, 'YYYY-MM'), 'count', total) ORDER BY month_start)
+          FROM (
+            SELECT month_start,
+              (SELECT count(*)::int FROM danoob.learning_evidence e
+               WHERE e.observed_at >= month_start
+                 AND e.observed_at < month_start + interval '1 month') AS total
+            FROM generate_series(
+              date_trunc('month', now()) - interval '5 months',
+              date_trunc('month', now()),
+              interval '1 month'
+            ) AS month_start
+          ) AS monthly_evidence
+        ), '[]'::json) AS evidence_trend
     `;
 
     if (!row) return null;
@@ -61,7 +76,8 @@ export async function getOverviewMetrics(): Promise<OverviewMetrics | null> {
       pendingReviewBooks: Number(row.pending_review_books ?? 0),
       skillsByStatus: (row.skills_by_status ?? []) as OverviewMetrics['skillsByStatus'],
       studentsByGrade: (row.students_by_grade ?? []) as OverviewMetrics['studentsByGrade'],
-      masteryByStatus: (row.mastery_by_status ?? []) as OverviewMetrics['masteryByStatus']
+      masteryByStatus: (row.mastery_by_status ?? []) as OverviewMetrics['masteryByStatus'],
+      evidenceTrend: (row.evidence_trend ?? []) as OverviewMetrics['evidenceTrend']
     };
   } catch (error) {
     console.error('[danoob:overview] Failed to load development metrics', error);
