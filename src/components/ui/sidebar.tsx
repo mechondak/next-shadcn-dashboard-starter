@@ -291,10 +291,16 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
   );
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<'main'>) {
+function SidebarInset({ className, onPointerDownCapture, ...props }: React.ComponentProps<'main'>) {
+  const { isMobile, open, setOpen } = useSidebar();
+
   return (
     <main
       data-slot='sidebar-inset'
+      onPointerDownCapture={(event) => {
+        onPointerDownCapture?.(event);
+        if (!isMobile && open && !(event.target as HTMLElement).closest('[data-slot=\"sidebar\"]')) setOpen(false);
+      }}
       className={cn(
         'relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2',
         className
