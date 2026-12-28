@@ -228,7 +228,7 @@ export function OverviewModuleCards({ metrics }: { metrics: OverviewMetrics | nu
         </div>
         <span className='rounded-full bg-muted px-3 py-1 text-[11px] text-muted-foreground'>محیط توسعه</span>
       </div>
-      <div className='grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4'>
+      <div className='grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'>
         {modules.map((module, index) => (
           <article key={module.title} className='group relative min-w-0 overflow-hidden rounded-2xl border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'>
             <div className='absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/70 via-primary/25 to-transparent' />
