@@ -28,7 +28,7 @@ jobs:
         with:
           bun-version: latest
       - name: Install dependencies
-        run: bun install
+        run: bun install --minimum-release-age 604800 --minimum-release-age-excludes @neon/auth@0.10.0
       - name: Synchronize Bun lockfile
         run: |
           if ! git diff --quiet -- bun.lock; then
