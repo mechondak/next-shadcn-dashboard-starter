@@ -1,7 +1,12 @@
 import PageContainer from '@/components/layout/page-container';
-import { OverviewModuleCards, OverviewVisuals } from '@/features/overview/components/overview-visuals';
+import { getOverviewMetrics } from '@/features/overview/api/data';
+import { OverviewMetricsSummary, OverviewModuleCards, OverviewVisuals } from '@/features/overview/components/overview-visuals';
 
-export default function OverViewLayout() {
+export const dynamic = 'force-dynamic';
+
+export default async function OverViewLayout() {
+  const metrics = await getOverviewMetrics();
+
   return (
     <PageContainer>
       <div className='flex min-w-0 flex-1 flex-col gap-5 sm:gap-6' dir='rtl'>
@@ -31,8 +36,9 @@ export default function OverViewLayout() {
           </div>
         </header>
 
-        <OverviewModuleCards />
-        <OverviewVisuals />
+        <OverviewMetricsSummary metrics={metrics} />
+        <OverviewModuleCards metrics={metrics} />
+        <OverviewVisuals metrics={metrics} />
 
         <section className='grid min-w-0 gap-3 md:grid-cols-2'>
           <article className='flex min-w-0 items-start gap-3 rounded-2xl border bg-card p-4 sm:p-5'>
@@ -50,7 +56,7 @@ export default function OverViewLayout() {
             </span>
             <div className='min-w-0'>
               <h2 className='text-sm font-semibold'>اتصال داده‌های عملیاتی</h2>
-              <p className='mt-1 text-xs leading-6 text-muted-foreground'>نمودارهای پیشرفت دانش‌آموزان تا اتصال داده واقعی خالی می‌مانند؛ هیچ آمار نمونه‌ای به‌عنوان عملکرد واقعی نمایش داده نمی‌شود.</p>
+              <p className='mt-1 text-xs leading-6 text-muted-foreground'>شاخص‌های این صفحه از پایگاه توسعه خوانده می‌شوند. داده‌های دانش‌آموزی به‌صورت تجمیعی نمایش داده می‌شوند و اطلاعات هویتی در نمودارها افشا نمی‌شود.</p>
             </div>
           </article>
         </section>
