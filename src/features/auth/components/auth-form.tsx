@@ -124,6 +124,16 @@ export default function AuthForm() {
         </Button>
       </form>
 
+      {step === 'credentials' && !resetMode && (
+        <Button type='button' variant='ghost' className='w-full' onClick={() => {
+          setStep('verify');
+          setOtp('');
+          setError('');
+          setNotice('کد تأیید ارسال‌شده به ایمیل را وارد کنید. اگر کدی دریافت نکرده‌اید، از گزینه ارسال مجدد استفاده کنید.');
+        }}>
+          کد تأیید ایمیل را دریافت کرده‌ام
+        </Button>
+      )}
       {step === 'verify' && <Button type='button' variant='ghost' className='w-full' onClick={resendCode} disabled={pending}>ارسال مجدد کد</Button>}
       {error && <p role='alert' className='rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive'>{error}</p>}
       {notice && <p role='status' className='rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-foreground'>{notice}</p>}
