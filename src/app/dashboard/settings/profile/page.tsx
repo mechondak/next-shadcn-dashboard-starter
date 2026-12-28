@@ -1,12 +1,7 @@
-import { auth } from '@clerk/nextjs/server';
 import { ProfileSettings } from '@/features/settings/components/profile-settings';
 
-export const metadata = {
-  title: 'Dashboard: Profile settings'
-};
+export const metadata = { title: 'دانوب: تنظیمات پروفایل' };
 
-export default async function Page() {
-  await auth.protect();
-
+export default function Page() {
   return <ProfileSettings />;
 }
