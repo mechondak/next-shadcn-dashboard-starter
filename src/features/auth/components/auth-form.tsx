@@ -47,7 +47,14 @@ export default function AuthForm() {
       const result = await authClient.signIn.email({ email: email.trim(), password });
       if (result.error) {
         const code = String(result.error.code ?? '').toUpperCase();
-        if (code.includes('EMAIL_NOT_VERIFIED')) {
+        const message = String(result.error.message ?? '');
+        const status = Number((result.error as { status?: number }).status ?? 0);
+        const requiresVerification =
+          status === 403 ||
+          code.includes('EMAIL_NOT_VERIFIED') ||
+          code.includes('EMAIL_VERIFICATION_REQUIRED') ||
+          /email verification required|email not verified|email is not verified/i.test(message);
+        if (requiresVerification) {
           setStep('verify');
           setNotice('ایمیل این حساب هنوز تأیید نشده است. کد تأیید به ایمیل شما ارسال شد.');
           return;
@@ -101,7 +108,7 @@ export default function AuthForm() {
             <Label htmlFor='otp'>کد تأیید ایمیل</Label>
             <Input id='otp' inputMode='numeric' autoComplete='one-time-code' maxLength={6} required dir='ltr'
               className='text-center text-lg tracking-[0.35em]' value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\\D/g, '').slice(0, 6))}
+              onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder='کد ۶ رقمی' />
           </div>
         ) : !resetMode ? (
