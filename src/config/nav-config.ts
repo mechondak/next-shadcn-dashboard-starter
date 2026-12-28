@@ -15,6 +15,12 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    label: 'مدیریت آموزشی',
+    items: [
+      { title: 'دانش‌آموزان', url: '/dashboard/students', icon: 'teams', isActive: false, items: [] }
+    ]
+  },
+  {
     label: 'مدیریت سامانه',
     items: [
       { title: 'مدیریت کاربران', url: '/dashboard/users', icon: 'account', shortcut: ['u', 'u'], isActive: false, items: [] },
