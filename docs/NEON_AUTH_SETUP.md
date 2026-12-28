@@ -47,3 +47,8 @@ Production Auth has not been provisioned or changed. Before launch:
 3. Set a unique production cookie secret in the hosting provider.
 4. Provision and verify the production administrator separately.
 5. Run the sign-in, password reset, email verification, unauthorized-route, and role-denial tests.
+
+
+## CI
+
+The `DanooB frontend validation` GitHub Actions workflow installs dependencies, synchronizes `bun.lock`, runs TypeScript checks, and runs the production build on pushes to `danoob-foundation`. Its cookie secret is build-only and must never be reused in a deployed environment.
