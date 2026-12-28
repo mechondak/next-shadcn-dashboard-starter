@@ -1,10 +1,9 @@
 import { createUser, getUsers } from '@/features/users/api/data';
-import { auth } from '@/lib/auth/server';
+import { getAdminSession } from '@/lib/auth/server';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!await getAdminSession()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   const { searchParams } = request.nextUrl;
   const page = Number(searchParams.get('page') ?? 1);
   const limit = Number(searchParams.get('limit') ?? 10);
@@ -15,8 +14,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const body = await request.json();
-  return NextResponse.json(await createUser(body), { status: 201 });
+  if (!await getAdminSession()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  return NextResponse.json(await createUser(await request.json()), { status: 201 });
 }
