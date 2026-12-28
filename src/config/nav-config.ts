@@ -2,6 +2,12 @@ import type { NavGroup } from '@/types';
 
 export const navGroups: NavGroup[] = [
   {
+    label: 'شخصی‌سازی',
+    items: [
+      { title: 'ویجت‌های صفحه اصلی', url: '/dashboard/widgets', icon: 'forms', isActive: false, items: [] }
+    ]
+  },
+  {
     label: 'داشبورد',
     items: [
       { title: 'نمای کلی', url: '/dashboard/overview', icon: 'dashboard', isActive: true, shortcut: ['d', 'd'], items: [] }
