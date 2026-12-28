@@ -20,7 +20,7 @@ export default function SignInViewPage() {
         <p className='relative z-10 text-xs text-sidebar-foreground/50'>© {new Date().getFullYear()} DanooB</p>
       </section>
       <section className='flex items-center justify-center p-6 sm:p-10'>
-        <div className='w-full max-w-md rounded-3xl border bg-card p-7 shadow-xl shadow-black/5 sm:p-9'><AuthForm initialMode='sign-in' /></div>
+        <div className='w-full max-w-md rounded-3xl border bg-card p-7 shadow-xl shadow-black/5 sm:p-9'><AuthForm /></div>
       </section>
     </main>
   );
