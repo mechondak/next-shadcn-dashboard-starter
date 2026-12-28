@@ -51,7 +51,7 @@ export default function OverViewLayout() {
             <p className='text-muted-foreground mt-2 text-sm leading-6'>ورود با Neon Auth، تأیید ایمیل و کنترل نقش مدیر در سمت سرور فعال شده است. ثبت‌نام عمومی غیرفعال است.</p>
           </article>
           <article className='rounded-xl border bg-card p-5'>
-            <div className='flex items-center gap-2'><Icons.database className='text-primary size-4' /><h2 className='font-semibold'>اتصال داده‌ها</h2></div>
+            <div className='flex items-center gap-2'><Icons.product className='text-primary size-4' /><h2 className='font-semibold'>اتصال داده‌ها</h2></div>
             <p className='text-muted-foreground mt-2 text-sm leading-6'>این داشبورد هنوز به داده‌های عملیاتی دانش‌آموزان و مدارس متصل نیست؛ تا زمان اتصال، شاخص ساختگی یا آماری نمایش داده نمی‌شود.</p>
           </article>
         </section>
