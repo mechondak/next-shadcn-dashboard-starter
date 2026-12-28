@@ -17,7 +17,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'محتوای آموزشی',
     items: [
-      { title: 'کتاب‌های درسی', url: '/dashboard/curriculum/books', icon: 'bookOpen', isActive: false, items: [] }
+      { title: 'کتاب‌های درسی', url: '/dashboard/curriculum/books', icon: 'page', isActive: false, items: [] }
     ]
   },
   {
