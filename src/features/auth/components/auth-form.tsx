@@ -55,8 +55,10 @@ export default function AuthForm() {
           code.includes('EMAIL_VERIFICATION_REQUIRED') ||
           /email verification required|email not verified|email is not verified/i.test(message);
         if (requiresVerification) {
+          await sendVerificationCode();
           setStep('verify');
-          setNotice('ایمیل این حساب هنوز تأیید نشده است. کد تأیید به ایمیل شما ارسال شد.');
+          setOtp('');
+          setNotice('کد تأیید به ایمیل شما ارسال شد. صندوق ورودی و پوشه هرزنامه را بررسی کنید.');
           return;
         }
         throw new Error(result.error.message || 'ورود انجام نشد.');
@@ -70,13 +72,29 @@ export default function AuthForm() {
     }
   }
 
+  async function beginVerification() {
+    setError('');
+    setNotice('');
+    setPending(true);
+    try {
+      await sendVerificationCode();
+      setStep('verify');
+      setOtp('');
+      setNotice('کد تأیید به ایمیل شما ارسال شد. صندوق ورودی و پوشه هرزنامه را بررسی کنید.');
+    } catch (cause) {
+      setError((cause as { message?: string }).message || 'ارسال کد تأیید انجام نشد.');
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function resendCode() {
     setError('');
     setNotice('');
     setPending(true);
     try {
       await sendVerificationCode();
-      setNotice('کد تأیید جدید ارسال شد.');
+      setNotice('کد تأیید جدید ارسال شد. صندوق ورودی و پوشه هرزنامه را بررسی کنید.');
     } catch (cause) {
       setError((cause as { message?: string }).message || 'ارسال مجدد کد انجام نشد.');
     } finally {
@@ -125,13 +143,8 @@ export default function AuthForm() {
       </form>
 
       {step === 'credentials' && !resetMode && (
-        <Button type='button' variant='ghost' className='w-full' onClick={() => {
-          setStep('verify');
-          setOtp('');
-          setError('');
-          setNotice('کد تأیید ارسال‌شده به ایمیل را وارد کنید. اگر کدی دریافت نکرده‌اید، از گزینه ارسال مجدد استفاده کنید.');
-        }}>
-          کد تأیید ایمیل را دریافت کرده‌ام
+        <Button type='button' variant='ghost' className='w-full' onClick={beginVerification} disabled={pending}>
+          ارسال کد تأیید به ایمیل
         </Button>
       )}
       {step === 'verify' && <Button type='button' variant='ghost' className='w-full' onClick={resendCode} disabled={pending}>ارسال مجدد کد</Button>}
