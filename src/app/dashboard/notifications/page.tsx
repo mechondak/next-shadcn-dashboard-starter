@@ -1,12 +1,5 @@
-import { auth } from '@clerk/nextjs/server';
 import NotificationsPage from '@/features/notifications/components/notifications-page';
 
-export const metadata = {
-  title: 'Dashboard: Notifications'
-};
+export const metadata = { title: 'اعلان‌ها | دانوب' };
 
-export default async function Page() {
-  await auth.protect();
-
-  return <NotificationsPage />;
-}
+export default function Page() { return <NotificationsPage />; }
