@@ -18,8 +18,7 @@ export const navGroups: NavGroup[] = [
     label: 'مدیریت سامانه',
     items: [
       { title: 'مدیریت کاربران', url: '/dashboard/users', icon: 'account', shortcut: ['u', 'u'], isActive: false, items: [] },
-      { title: 'تنظیمات', url: '/dashboard/settings', icon: 'settings', shortcut: ['s', 's'], isActive: false, items: [] },
-      { title: 'اعلان‌ها', url: '/dashboard/notifications', icon: 'notification', shortcut: ['n', 'n'], isActive: false, items: [] }
+      { title: 'تنظیمات', url: '/dashboard/settings', icon: 'settings', shortcut: ['s', 's'], isActive: false, items: [] }
     ]
   }
 ];
