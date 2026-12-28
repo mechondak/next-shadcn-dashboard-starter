@@ -10,14 +10,14 @@ const statusLabel: Record<StudentAdminRow['status'], string> = {
   archived: 'بایگانی‌شده'
 };
 
-function Metric({ label, value, icon }: { label: string; value: number; icon: string }) {
+function Metric({ label, value, icon }: { label: string; value: number | null; icon: string }) {
   return (
     <article className='rounded-2xl border bg-card p-4'>
       <div className='flex items-center justify-between gap-3'>
         <span className='text-xs text-muted-foreground'>{label}</span>
         <span className='flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary'>{icon}</span>
       </div>
-      <p className='mt-3 text-2xl font-bold tabular-nums'>{fa.format(value)}</p>
+      <p className='mt-3 text-2xl font-bold tabular-nums'>{value === null ? '—' : fa.format(value)}</p>
     </article>
   );
 }
@@ -47,10 +47,10 @@ export default function StudentsView({ students }: { students: StudentAdminRow[]
   return (
     <div className='min-w-0 space-y-5' dir='rtl'>
       <section className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
-        <Metric label='کل پروفایل‌ها' value={students?.length ?? 0} icon='◉' />
-        <Metric label='دانش‌آموزان فعال' value={activeCount} icon='✓' />
-        <Metric label='شواهد ثبت‌شده' value={evidenceTotal} icon='↗' />
-        <Metric label='رکوردهای تسلط' value={masteryTotal} icon='◎' />
+        <Metric label='کل پروفایل‌ها' value={students ? students.length : null} icon='◉' />
+        <Metric label='دانش‌آموزان فعال' value={students ? activeCount : null} icon='✓' />
+        <Metric label='شواهد ثبت‌شده' value={students ? evidenceTotal : null} icon='↗' />
+        <Metric label='رکوردهای تسلط' value={students ? masteryTotal : null} icon='◎' />
       </section>
 
       <section className='rounded-2xl border bg-card p-4 sm:p-5'>
