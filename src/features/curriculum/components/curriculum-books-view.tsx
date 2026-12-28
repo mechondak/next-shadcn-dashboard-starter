@@ -46,10 +46,10 @@ export default function CurriculumBooksView({ books }: { books: CurriculumBookRo
   return (
     <div className='min-w-0 space-y-5' dir='rtl'>
       <section className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
-        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>کل منابع ثبت‌شده</p><p className='mt-3 text-2xl font-bold tabular-nums'>{fa.format(books?.length ?? 0)}</p></article>
-        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>منتشرشده</p><p className='mt-3 text-2xl font-bold tabular-nums'>{fa.format(published)}</p></article>
-        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>نیازمند بررسی</p><p className='mt-3 text-2xl font-bold tabular-nums'>{fa.format(review)}</p></article>
-        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>پردازش ناموفق</p><p className='mt-3 text-2xl font-bold tabular-nums'>{fa.format(failed)}</p></article>
+        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>کل منابع ثبت‌شده</p><p className='mt-3 text-2xl font-bold tabular-nums'>{books === null ? '—' : fa.format(books.length)}</p></article>
+        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>منتشرشده</p><p className='mt-3 text-2xl font-bold tabular-nums'>{books === null ? '—' : fa.format(published)}</p></article>
+        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>نیازمند بررسی</p><p className='mt-3 text-2xl font-bold tabular-nums'>{books === null ? '—' : fa.format(review)}</p></article>
+        <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>پردازش ناموفق</p><p className='mt-3 text-2xl font-bold tabular-nums'>{books === null ? '—' : fa.format(failed)}</p></article>
       </section>
 
       <section className='rounded-2xl border bg-card p-4 sm:p-5'>
