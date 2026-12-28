@@ -32,8 +32,6 @@ export default function AuthForm() {
       if (step === 'verify') {
         const verified = await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: otp.trim() });
         if (verified.error) throw new Error(verified.error.message || 'کد تأیید معتبر نیست.');
-        const signedIn = await authClient.signIn.email({ email: email.trim(), password });
-        if (signedIn.error) throw new Error(signedIn.error.message || 'ایمیل تأیید شد؛ ورود مجدد انجام نشد.');
         router.replace('/dashboard/overview');
         router.refresh();
         return;
@@ -50,7 +48,6 @@ export default function AuthForm() {
       if (result.error) {
         const code = String(result.error.code ?? '').toUpperCase();
         if (code.includes('EMAIL_NOT_VERIFIED')) {
-          await sendVerificationCode();
           setStep('verify');
           setNotice('ایمیل این حساب هنوز تأیید نشده است. کد تأیید به ایمیل شما ارسال شد.');
           return;
@@ -125,7 +122,16 @@ export default function AuthForm() {
       {notice && <p role='status' className='rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-foreground'>{notice}</p>}
 
       <button type='button' className='w-full text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline'
-        onClick={() => { setStep('credentials'); setOtp(''); setResetMode(!resetMode); setError(''); setNotice(''); }}>
+        onClick={() => {
+          if (step === 'verify') {
+            setStep('credentials');
+            setOtp('');
+          } else {
+            setResetMode(!resetMode);
+          }
+          setError('');
+          setNotice('');
+        }}>
         {resetMode || step === 'verify' ? 'بازگشت به ورود' : 'گذرواژه را فراموش کرده‌اید؟'}
       </button>
       <p className='text-muted-foreground text-center text-xs leading-6'>ساخت حساب جدید فقط از طریق دعوت و تأیید مدیر سامانه انجام می‌شود.</p>
