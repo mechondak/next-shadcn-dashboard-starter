@@ -51,7 +51,19 @@ export default function WidgetsManager() {
     setEnabled((current) => current.includes(widget.id) ? current.filter((id) => id !== widget.id) : [...current, widget.id]);
   }
 
-  function move(id: string, direction: -1 | 1) {\n    setSaved(false);\n    setEnabled((current) => {\n      const index = current.indexOf(id);\n      const target = index + direction;\n      if (index < 0 || target < 0 || target >= current.length) return current;\n      const next = [...current];\n      [next[index], next[target]] = [next[target], next[index]];\n      return next;\n    });\n  }\n\n  function save() {
+  function move(id: string, direction: -1 | 1) {
+    setSaved(false);
+    setEnabled((current) => {
+      const index = current.indexOf(id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  function save() {
     try {
       window.localStorage.setItem('danoob.dashboard.widgets.v1', JSON.stringify(enabled));
       setSaved(true);
