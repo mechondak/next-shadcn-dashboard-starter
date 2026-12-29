@@ -49,7 +49,7 @@ export default function AppSidebar() {
   const activeUrl = getActiveUrl(pathname, groups);
 
   return (
-    <Sidebar collapsible='icon' variant='inset'>
+    <Sidebar side='right' collapsible='icon' variant='sidebar'>
       <SidebarHeader className='group-data-[collapsible=icon]:px-1'>
         <SidebarMenu><SidebarMenuItem>
           <SidebarMenuButton render={<Link href='/dashboard/overview' aria-label='دانوب' />} size='lg'>
