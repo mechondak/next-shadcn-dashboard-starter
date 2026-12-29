@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'فایل باید PDF و حداکثر ۵۰ مگابایت باشد؛ اطلاعات فایل را بررسی کن.' }, { status: 400 });
   const storage = getCurriculumStorage();
-  if (!storage) return NextResponse.json({ error: 'فضای ذخیره‌سازی کتاب‌ها هنوز پیکربندی نشده است. متغیرهای CURRICULUM_S3_* باید در محیط توسعه تنظیم شوند.' }, { status: 503 });
+  if (!storage) return NextResponse.json({ error: 'فضای ذخیره‌سازی کتاب‌ها هنوز پیکربندی نشده است. متغیرهای AWS_* باید در محیط توسعه تنظیم شوند.' }, { status: 503 });
   const objectKey = 'books/incoming/' + randomUUID() + '.pdf';
   try {
     const command = new PutObjectCommand({
