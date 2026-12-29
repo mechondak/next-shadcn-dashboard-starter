@@ -83,6 +83,16 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Teacher/supporter approval before activating skills.
 - [ ] Keep all other grades in draft until pilot evaluation.
 
+## Diagnostic assessment delivery (development)
+
+- [x] Diagnostic run and run-item schema with grade/subject boundaries, difficulty adaptation state and response capture.
+- [x] Adaptive skill/question selector: same-grade active skills, prerequisite gating, no repeated skill within a run, published question bank only.
+- [x] Diagnostic assessment draft API using active skills and a teacher publication gate.
+- [x] Published assessment question delivery API that never returns answer keys.
+- [x] Grade-matched student attempt creation API.
+- [ ] Student-facing diagnostic runner and response submission UI.
+- [ ] Psychometric calibration, item discrimination/difficulty analysis and validated mastery thresholds before production decisions.
+
 ## Engagement and motivation system
 
 - [x] Student engagement profile schema: interests, preferred formats, preferred session length and motivation signals.
