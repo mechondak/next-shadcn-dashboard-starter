@@ -181,3 +181,7 @@ CREATE TABLE IF NOT EXISTS danoob.platform_user_roles (
 
 CREATE INDEX IF NOT EXISTS platform_user_roles_user_idx
   ON danoob.platform_user_roles (user_id, role);
+
+INSERT INTO danoob.schema_migrations (version, description)
+VALUES ('20261229_001', 'Multi-school organization, classroom and approval-based enrollment foundation')
+ON CONFLICT (version) DO NOTHING;
