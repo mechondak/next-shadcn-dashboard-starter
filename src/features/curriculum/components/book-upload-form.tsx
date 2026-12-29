@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 
 const maxBytes = 50 * 1024 * 1024;
 function hex(buffer: ArrayBuffer) { return Array.from(new Uint8Array(buffer)).map((value) => value.toString(16).padStart(2, '0')).join(''); }
-function base64FromHex(value: string) { return btoa(String.fromCharCode(...value.match(/.{2}/g)!.map((part) => parseInt(part, 16)))); }
 
 export default function BookUploadForm() {
   const router = useRouter();
@@ -37,7 +36,7 @@ export default function BookUploadForm() {
       const presign = await presignResponse.json() as { uploadUrl?: string; objectKey?: string; error?: string };
       if (!presignResponse.ok || !presign.uploadUrl || !presign.objectKey) throw new Error(presign.error ?? 'ساخت لینک بارگذاری امن انجام نشد.');
       setStep('بارگذاری مستقیم فایل در مخزن خصوصی...');
-      const uploadResponse = await fetch(presign.uploadUrl, { method: 'PUT', headers: { 'content-type': 'application/pdf', 'x-amz-meta-sha256': sha256, 'x-amz-checksum-sha256': base64FromHex(sha256) }, body: file });
+      const uploadResponse = await fetch(presign.uploadUrl, { method: 'PUT', headers: { 'content-type': 'application/pdf', 'x-amz-meta-sha256': sha256 }, body: file });
       if (!uploadResponse.ok) throw new Error('بارگذاری فایل ناموفق بود. تنظیمات CORS مخزن و دسترسی نوشتن را بررسی کن.');
       setStep('تأیید فایل در مخزن و ایجاد رکورد کتاب و کار پردازش...');
       const finalizeResponse = await fetch('/api/curriculum/uploads/finalize', {
