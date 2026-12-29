@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CurriculumReviewRow, EnrollmentRequestRow, SafetyCaseRow } from '@/features/operations/api/data';
+import type { CurriculumReviewRow, EnrollmentRequestRow, ProcessingJobRow, SafetyCaseRow } from '@/features/operations/api/data';
 
 const fa = new Intl.NumberFormat('fa-IR');
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
@@ -98,6 +98,21 @@ export function CurriculumReviewQueue({ chunks }: { chunks: CurriculumReviewRow[
     {error&&<ErrorState detail={error}/ >}{notice&&<p role='status' className='rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-emerald-700 dark:text-emerald-300'>{notice}</p>}
     <section className='space-y-3'><div><h2 className='font-semibold'>صف بررسی محتوای استخراج‌شده</h2><p className='mt-1 text-xs text-muted-foreground'>متن استخراج‌شده از کتاب‌ها را پیش از استفاده آموزشی بازبینی کن.</p></div>
       {chunks.length===0?<EmptyState title='محتوایی برای بازبینی وجود ندارد' detail='پس از پردازش کتاب‌ها و استخراج بخش‌ها، موارد نیازمند بازبینی در این صف قرار می‌گیرند.'/>:chunks.map((c)=><article key={c.chunkId} className='rounded-2xl border bg-card p-4 sm:p-5'><div className='flex flex-wrap items-start justify-between gap-3'><div className='min-w-0'><h3 className='font-semibold'>{c.bookTitle}</h3><p className='mt-1 text-xs text-muted-foreground'>پایه {fa.format(c.grade)} · {c.academicYear} · صفحه {fa.format(c.pageStart)} تا {fa.format(c.pageEnd)}</p><p className='mt-1 text-xs text-muted-foreground'>{[c.chapterTitle,c.lessonTitle,c.sectionTitle].filter(Boolean).join(' / ')||'بدون عنوان بخش'}</p></div><span className='rounded-full border bg-muted px-3 py-1 text-[10px]'>{c.reviewStatus==='pending'?'در انتظار':c.reviewStatus==='accepted'?'تأییدشده':'ردشده'}</span></div><div className='mt-4 max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/35 p-4 text-xs leading-7'>{c.contentText}</div><p className='mt-2 text-[10px] text-muted-foreground'>نوع محتوا: {c.contentType} · برآورد توکن: {c.estimatedTokens===null?'—':fa.format(c.estimatedTokens)}</p>{c.reviewStatus==='pending'&&<><label className='mt-3 grid gap-1.5 text-xs font-medium'>یادداشت بازبینی (اختیاری)<input value={notes[c.chunkId]??''} onChange={(e)=>setNotes((v)=>({...v,[c.chunkId]:e.target.value}))} maxLength={1000} placeholder='اصلاح یا دلیل رد...' className='h-10 rounded-lg border bg-background px-3 text-sm font-normal outline-none focus:border-primary'/></label><div className='mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end'><ActionButton variant='danger' disabled={busy===c.chunkId} onClick={()=>review(c.chunkId,'reject')}>رد بخش</ActionButton><ActionButton disabled={busy===c.chunkId} onClick={()=>review(c.chunkId,'approve')}>{busy===c.chunkId?'در حال ثبت...':'تأیید محتوای بخش'}</ActionButton></div></>}</article>)}
+    </section>
+  </div>;
+}
+
+export function ProcessingJobsQueue({ jobs }: { jobs: ProcessingJobRow[] | null }) {
+  if (jobs === null) return <ErrorState detail='اتصال امن به Neon برقرار نیست؛ هیچ داده‌ای جایگزین نشده است.'/>;
+  const queued=jobs.filter((j)=>j.status==='queued').length;
+  const running=jobs.filter((j)=>j.status==='running').length;
+  const failed=jobs.filter((j)=>j.status==='failed').length;
+  const label:Record<string,string>={queued:'در صف',running:'در حال پردازش',succeeded:'موفق',review_required:'نیازمند بازبینی',failed:'ناموفق',cancelled:'لغوشده'};
+  return <div className='min-w-0 space-y-5' dir='rtl'>
+    <section className='grid grid-cols-2 gap-3 xl:grid-cols-4'><Summary label='در صف پردازش' value={queued} tone='warning'/><Summary label='در حال اجرا' value={running}/><Summary label='ناموفق' value={failed} tone='danger'/><Summary label='کل کارهای ثبت‌شده' value={jobs.length}/></section>
+    <aside className='rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs leading-6 text-muted-foreground'>این صفحه وضعیت صف را نشان می‌دهد. Worker استخراج PDF هنوز باید جداگانه مستقر و به این صف متصل شود؛ ایجاد job به‌تنهایی به معنی تبدیل خودکار کتاب نیست.</aside>
+    <section className='rounded-2xl border bg-card p-4 sm:p-5'><div className='flex items-center justify-between gap-2'><div><h2 className='font-semibold'>کارهای پردازش کتاب</h2><p className='mt-1 text-xs text-muted-foreground'>آخرین ۱۰۰ کار پردازش، همراه با مرحله، تعداد تلاش و خطا.</p></div><span className='text-xs text-muted-foreground'>به‌روزرسانی با بارگذاری صفحه</span></div>
+      {jobs.length===0?<div className='mt-4'><EmptyState title='هنوز کار پردازشی ثبت نشده است' detail='پس از بارگذاری PDF، یک job با وضعیت «در صف» ایجاد می‌شود.'/></div>:<div className='mt-4 space-y-3'>{jobs.map((j)=><article key={j.id} className='rounded-xl border p-4'><div className='flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between'><div className='min-w-0'><h3 className='font-semibold'>{j.title}</h3><p className='mt-1 text-xs text-muted-foreground'>پایه {fa.format(j.grade)} · {j.academicYear}</p></div><span className={'w-fit rounded-full border px-3 py-1 text-[11px] '+(j.status==='failed'?'border-destructive/30 bg-destructive/10 text-destructive':j.status==='queued'?'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300':'bg-muted text-muted-foreground')}>{label[j.status]??j.status}</span></div><div className='mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted-foreground'><span>مرحله: {j.stage}</span><span>تلاش: {fa.format(j.attempts)} از {fa.format(j.maxAttempts)}</span><span>ثبت: {date.format(new Date(j.createdAt))}</span></div>{j.errorMessage&&<div className='mt-3 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs leading-6 text-destructive'><strong>{j.errorCode??'خطای پردازش'}</strong><p className='mt-1'>{j.errorMessage}</p></div>}</article>)}</div>}
     </section>
   </div>;
 }
