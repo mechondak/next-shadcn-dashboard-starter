@@ -7,7 +7,7 @@ const cards = [
   { key: 'pendingEnrollments', title: 'درخواست ثبت‌نام', detail: 'در انتظار بررسی', href: '/dashboard/enrollment-requests', icon: '＋', tone: 'text-chart-1 bg-chart-1/10' },
   { key: 'openSafetyCases', title: 'پرونده‌های نظارتی', detail: 'نیازمند پیگیری انسانی', href: '/dashboard/safety', icon: '◈', tone: 'text-destructive bg-destructive/10' },
   { key: 'pendingCurriculumReviews', title: 'بازبینی محتوا', detail: 'بخش‌های منتظر تأیید', href: '/dashboard/curriculum/review', icon: '▤', tone: 'text-chart-3 bg-chart-3/10' },
-  { key: 'failedProcessingJobs', title: 'خطاهای پردازش کتاب', detail: 'نیازمند بررسی فنی', href: '/dashboard/curriculum/books', icon: '⚙', tone: 'text-amber-600 bg-amber-500/10' }
+  { key: 'failedProcessingJobs', title: 'خطاهای پردازش کتاب', detail: 'نیازمند بررسی فنی', href: '/dashboard/curriculum/processing', icon: '⚙', tone: 'text-amber-600 bg-amber-500/10' }
 ] as const;
 
 export function OperationsSnapshot({ snapshot }: { snapshot: OperationsSnapshot | null }) {
