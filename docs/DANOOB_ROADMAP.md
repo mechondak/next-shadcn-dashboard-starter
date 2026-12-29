@@ -1,0 +1,103 @@
+# DanooB Delivery Roadmap
+
+Updated: 2026-12-29
+Source of truth for project execution status. Update this file whenever a milestone changes.
+
+## Approved product decisions
+
+- [x] Multi-school organization model: school → branch → academic year → classroom.
+- [x] Release order: admin/support console first, then teacher/student portals.
+- [x] Roles: platform admin, school admin, teacher, supporter, student, guardian.
+- [x] Enrollment by school/class code with authorized approval.
+- [x] Curriculum pilot begins with one selected grade; architecture supports grades 2–12.
+
+## Completed
+
+- [x] Responsive school directory and school detail pages.
+- [x] Create school, branch, academic year and classroom endpoints.
+- [x] Select homeroom teacher only from active teacher memberships in the same school.
+- [x] Audit events for school/branch/year/class creation.
+- [x] Additive organization schema migration 20261229_001 tested on isolated Neon branch and applied to DEV.
+- [x] Integration-role lockdown migration 20261229_002 applied to DEV; direct CRUD access to organization/authorization tables revoked from danoob_api.
+- [x] Central architecture baseline and authorization matrix documented.
+- [x] Dashboard widgets initial catalogue and local preference prototype.
+- [x] Read-only user and student directories connected to DEV data.
+
+## Current milestone — Admin and support console
+
+### 1. Organization administration
+- [ ] Branch edit/deactivate and detail management.
+- [ ] Academic-year activation/closure and branch-scoped validation.
+- [ ] Class edit/archive and capacity settings.
+- [ ] Classroom staff management for teachers and supporters.
+- [ ] School-admin invitation and assignment workflow.
+- [ ] Server-side role and tenant authorization on every page/API.
+
+### 2. Enrollment
+- [ ] Issue hashed, expiring school/class enrollment codes.
+- [ ] Student/guardian application flow after authenticated account creation.
+- [ ] Pending enrollment review queue.
+- [ ] Approve/reject with atomic student-profile and class-enrollment creation.
+- [ ] Code revocation, usage limits and audit history.
+- [ ] Transfer, withdrawal and annual rollover flows.
+
+### 3. User and student administration
+- [ ] Central user identity mapping and account invitations.
+- [ ] School memberships and role lifecycle.
+- [ ] Student detail page and class roster.
+- [ ] Guardian links and consent/progress visibility.
+- [ ] Teacher/supporter assignment and scoped student access.
+
+### 4. Dashboard and reporting
+- [ ] Replace all remaining placeholder metrics with tenant-scoped queries.
+- [ ] Charts with loading, empty, error and permission states.
+- [ ] Persist widget layouts server-side per user/role/school.
+- [ ] Grade/time/school filters and audit-safe exports.
+- [ ] Student and game leaderboards only after validated source events exist.
+
+### 5. Curriculum pilot
+- [ ] Choose the first pilot grade based on school/product readiness.
+- [ ] Verify current official textbook edition and academic year.
+- [ ] Upload, parse and review the pilot grade's textbooks.
+- [ ] Map chapters/pages/chunks to skills.
+- [ ] Teacher/supporter approval before activating skills.
+- [ ] Keep all other grades in draft until pilot evaluation.
+
+## Subsequent product milestones
+
+### 6. Learning engine
+- [ ] Baseline diagnostic and learner profile.
+- [ ] Personalized annual/term/weekly/daily plans.
+- [ ] Interactive lessons and adaptive practice.
+- [ ] Mastery confidence and evidence quality.
+- [ ] Spaced review and remediation.
+- [ ] Above-grade content approval and safeguards.
+
+### 7. Teacher, student and guardian experiences
+- [ ] Teacher dashboard and classroom workspace.
+- [ ] Student learning workspace.
+- [ ] Guardian progress view and notifications.
+- [ ] Supporter caseload and intervention workflows.
+
+### 8. Motivation and engagement
+- [ ] Game/event model and trusted score ledger.
+- [ ] Points, achievements and anti-abuse controls.
+- [ ] Per-game and per-grade leaderboards.
+- [ ] Role-scoped widgets for engagement.
+
+### 9. Quality, security and release
+- [ ] Automated unit/integration/E2E tests.
+- [ ] Cross-tenant authorization tests.
+- [ ] Responsive visual QA: 320px, 375px, 768px, 1024px, 1440px.
+- [ ] Accessibility, performance and load testing.
+- [ ] Backup/restore and deployment rollback exercise.
+- [ ] Production migration review and explicit release approval.
+
+## Non-negotiable safety constraints
+
+- Work on danoob-foundation and Neon development/feature branches only.
+- Never modify Neon production, GitHub main, or the original active n8n workflow without explicit approval.
+- n8n must call the DanooB API; it must not connect directly to Postgres.
+- Do not fabricate school, student, score, curriculum or learning data.
+- Never activate curriculum skills before source verification and educational review.
+- Every tenant-facing read and write must enforce server-side scope; hiding a menu item is not authorization.
