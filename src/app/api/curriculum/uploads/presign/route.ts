@@ -25,7 +25,9 @@ export async function POST(request: Request) {
   try {
     const command = new PutObjectCommand({
       Bucket: storage.bucket, Key: objectKey, ContentType: 'application/pdf',
-      ContentLength: parsed.data.fileSizeBytes, Metadata: { sha256: parsed.data.sha256.toLowerCase() }
+      ContentLength: parsed.data.fileSizeBytes,
+      ChecksumSHA256: Buffer.from(parsed.data.sha256, 'hex').toString('base64'),
+      Metadata: { sha256: parsed.data.sha256.toLowerCase() }
     });
     const uploadUrl = await getSignedUrl(storage.client, command, { expiresIn: 300 });
     return NextResponse.json({ uploadUrl, objectKey, expiresInSeconds: 300 });
