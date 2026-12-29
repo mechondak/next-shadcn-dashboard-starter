@@ -47,9 +47,13 @@ CREATE TABLE IF NOT EXISTS danoob.classrooms (
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT classrooms_school_id_id_key UNIQUE (school_id, id),
+  CONSTRAINT classrooms_school_class_year_key UNIQUE (school_id, id, academic_year_id),
   CONSTRAINT classrooms_id_year_key UNIQUE (id, academic_year_id),
   CONSTRAINT classrooms_id_school_year_grade_key UNIQUE (id, school_id, academic_year_id, grade_level),
-  CONSTRAINT classrooms_academic_year_scope_fkey
+  CONSTRAINT classrooms_school_year_scope_fkey
+    FOREIGN KEY (school_id, academic_year_id)
+    REFERENCES danoob.academic_years(school_id, id),
+  CONSTRAINT classrooms_branch_year_scope_fkey
     FOREIGN KEY (school_id, branch_id, academic_year_id)
     REFERENCES danoob.academic_years(school_id, branch_id, id),
   CONSTRAINT classrooms_branch_scope_fkey
