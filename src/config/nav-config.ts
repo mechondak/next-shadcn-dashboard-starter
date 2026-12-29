@@ -39,7 +39,8 @@ export const navGroups: NavGroup[] = [
   {
     label: 'مدیریت آموزشی',
     items: [
-      { title: 'دانش‌آموزان', url: '/dashboard/students', icon: 'teams', isActive: false, items: [] }
+      { title: 'دانش‌آموزان', url: '/dashboard/students', icon: 'teams', isActive: false, items: [] },
+      { title: 'استودیوی مربی دانوب', url: '/dashboard/coach', icon: 'sparkles', isActive: false, items: [] }
     ]
   },
   {
