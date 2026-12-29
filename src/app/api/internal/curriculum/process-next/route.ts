@@ -51,24 +51,6 @@ function splitIntoChunks(page: ExtractedPage, bookId: string): Chunk[] {
   }));
 }
 
-async function updateFailure(sql: ReturnType<typeof neon>, jobId: string, bookId: string, code: string, message: string) {
-  await sql`
-    WITH changed AS (
-      UPDATE danoob.curriculum_processing_jobs
-      SET status = CASE WHEN attempt_count >= max_attempts THEN 'failed' ELSE 'queued' END,
-          stage = CASE WHEN attempt_count >= max_attempts THEN 'failed' ELSE 'retry_wait' END,
-          error_code = ${code}, error_message = LEFT(${message}, 2000),
-          heartbeat_at = now(), updated_at = now()
-      WHERE id = ${jobId}
-      RETURNING status
-    )
-    UPDATE danoob.curriculum_books
-    SET processing_status = CASE WHEN (SELECT status FROM changed) = 'failed' THEN 'failed' ELSE 'queued' END,
-        updated_at = now()
-    WHERE id = ${bookId}
-  `;
-}
-
 export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: 'Unauthorized worker request.' }, { status: 401 });
   const connectionString = process.env.DANOO_DATABASE_URL;
@@ -116,7 +98,7 @@ export async function POST(request: Request) {
       WHERE id = ${claimed.id} AND worker_id = ${workerId} AND status = 'running'
     `;
 
-    const document = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, isEvalSupported: false, disableFontFace: true }).promise;
+    const document = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, disableFontFace: true }).promise;
     const pages: ExtractedPage[] = [];
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
       const page = await document.getPage(pageNumber);
@@ -189,7 +171,24 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('[danoob:curriculum-worker] Processing failed', error);
     if (claimed) {
-      try { await updateFailure(sql, claimed.id, claimed.book_id, 'PDF_INGESTION_FAILED', error instanceof Error ? error.message : 'Unknown PDF ingestion failure.'); }
+      try {
+        const message = error instanceof Error ? error.message : 'Unknown PDF ingestion failure.';
+        await sql`
+          WITH changed AS (
+            UPDATE danoob.curriculum_processing_jobs
+            SET status = CASE WHEN attempt_count >= max_attempts THEN 'failed' ELSE 'queued' END,
+                stage = CASE WHEN attempt_count >= max_attempts THEN 'failed' ELSE 'retry_wait' END,
+                error_code = 'PDF_INGESTION_FAILED', error_message = LEFT(${message}, 2000),
+                heartbeat_at = now(), updated_at = now()
+            WHERE id = ${claimed.id}
+            RETURNING status
+          )
+          UPDATE danoob.curriculum_books
+          SET processing_status = CASE WHEN (SELECT status FROM changed) = 'failed' THEN 'failed' ELSE 'queued' END,
+              updated_at = now()
+          WHERE id = ${claimed.book_id}
+        `;
+      }
       catch (updateError) { console.error('[danoob:curriculum-worker] Could not record failure', updateError); }
     }
     return NextResponse.json({ error: 'PDF processing failed. The job was returned to the queue or marked failed according to its retry limit.' }, { status: 500 });
