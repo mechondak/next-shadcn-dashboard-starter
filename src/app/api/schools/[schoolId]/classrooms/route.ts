@@ -5,7 +5,7 @@ import { getAdminSession } from '@/lib/auth/server';
 
 const schema = z.object({
   academicYearId: z.string().uuid(),
-  gradeLevel: z.coerce.number().int().min(1).max(12),
+  gradeLevel: z.coerce.number().int().min(2).max(12),
   sectionName: z.string().trim().min(1).max(40),
   homeroomTeacherUserId: z.string().uuid().nullable()
 });
