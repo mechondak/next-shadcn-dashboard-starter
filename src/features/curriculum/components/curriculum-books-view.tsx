@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { CurriculumBookRow } from '@/features/curriculum/api/data';
+import BookUploadForm from '@/features/curriculum/components/book-upload-form';
 
 const fa = new Intl.NumberFormat('fa-IR');
 const processLabels: Record<string, string> = {
@@ -45,6 +46,7 @@ export default function CurriculumBooksView({ books }: { books: CurriculumBookRo
 
   return (
     <div className='min-w-0 space-y-5' dir='rtl'>
+      <BookUploadForm />
       <section className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
         <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>کل منابع ثبت‌شده</p><p className='mt-3 text-2xl font-bold tabular-nums'>{books === null ? '—' : fa.format(books.length)}</p></article>
         <article className='rounded-2xl border bg-card p-4'><p className='text-xs text-muted-foreground'>منتشرشده</p><p className='mt-3 text-2xl font-bold tabular-nums'>{books === null ? '—' : fa.format(published)}</p></article>
