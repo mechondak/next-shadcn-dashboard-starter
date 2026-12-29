@@ -16,7 +16,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'ساختار سازمانی',
     items: [
-      { title: 'مدارس دانوب', url: '/dashboard/workspaces', icon: 'workspace', isActive: false, items: [] },
+      { title: 'مدارس دانوب', url: '/dashboard/schools', icon: 'workspace', isActive: false, items: [] },
       { title: 'اعضا و نقش‌ها', url: '/dashboard/workspaces/team', icon: 'teams', isActive: false, items: [] }
     ]
   },
