@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       ), platform_role AS (
         INSERT INTO danoob.platform_user_roles (user_id, role)
         SELECT user_id, 'platform_admin' FROM identity
-        ON CONFLICT (user_id, role) DO NOTHING
+        ON CONFLICT (user_id, role) DO UPDATE SET role = EXCLUDED.role
         RETURNING user_id
       ), new_school AS (
         INSERT INTO danoob.schools (name, timezone, status)
