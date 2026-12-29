@@ -122,6 +122,10 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] First mastery engine iteration: weighted evidence, confidence and review interval calculation deployed to DEV (v1.0; requires pilot calibration before production use).
 - [x] Admin-only learning evidence API: validates evidence, records observer attribution, recomputes mastery and returns confidence/review recommendation.
 - [x] Prerequisite-aware weekly plan draft API: selects active same-grade skills, prioritizes unassessed/weak/due skills, gates unmet prerequisites and creates reviewable draft items; no automatic student delivery.
+- [x] Learner 360 progress API: aggregates mastery, confidence, earned achievements, points and latest plan.
+- [x] Grade/subject-aligned diagnostic assessment draft API with skill-map snapshot; question wording still requires approved textbook source and teacher review.
+- [x] Motivation foundation: achievement definitions, per-student earned achievements and idempotent points-award function restricted to completed items in approved/active plans.
+- [x] Learning media catalog with grade range, skill mapping, transcript/captions, rights status and moderation gate; only approved, rights-cleared assets can be served.
 - [ ] Spaced review and remediation.
 - [ ] Above-grade content approval and safeguards.
 
