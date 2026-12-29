@@ -27,6 +27,8 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] Restricted safety-case queue with human review, resolution notes and audit events.
 - [x] Curriculum content review queue with audited accept/reject actions.
 - [x] Live operational workload snapshot linked from the admin overview.
+- [x] Secure PDF upload flow with temporary signed URLs, checksum and PDF-signature verification.
+- [x] Curriculum ingestion job monitor and processing queue visibility.
 
 ## Design governance
 
