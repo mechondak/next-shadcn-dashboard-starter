@@ -1,65 +1,27 @@
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { SignIn as ClerkSignInForm } from '@clerk/nextjs';
 import { Metadata } from 'next';
-import Link from 'next/link';
+import AuthForm from './auth-form';
 import { InteractiveGridPattern } from './interactive-grid';
 
-export const metadata: Metadata = {
-  title: 'Authentication',
-  description: 'Authentication forms built using the components.'
-};
+export const metadata: Metadata = { title: 'ورود | دانوب', description: 'ورود امن به پنل مدیریتی دانوب' };
 
 export default function SignInViewPage() {
   return (
-    <div className='relative flex min-h-screen flex-col items-center justify-center overflow-hidden md:grid lg:max-w-none lg:grid-cols-2 lg:px-0'>
-      <Link
-        href='/examples/authentication'
-        className={cn(
-          buttonVariants({ variant: 'ghost' }),
-          'absolute top-4 right-4 hidden md:top-8 md:right-8'
-        )}
-      >
-        Login
-      </Link>
-      <div className='relative hidden h-full flex-col p-10 lg:flex dark:border-r'>
-        <div className='absolute inset-0 bg-sidebar' />
-        <div className='text-sidebar-foreground relative z-20 flex items-center text-lg font-medium'>
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            className='mr-2 h-6 w-6'
-          >
-            <path d='M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3' />
-          </svg>
-          Logo
+    <main className='relative grid min-h-screen overflow-hidden lg:grid-cols-2'>
+      <section className='relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex'>
+        <div className='relative z-10 flex items-center gap-3 text-xl font-bold'>
+          <span className='flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground'>د</span> دانوب
         </div>
-        <InteractiveGridPattern
-          className={cn(
-            'mask-[radial-gradient(400px_circle_at_center,white,transparent)]',
-            'inset-x-0 inset-y-[0%] h-full skew-y-12'
-          )}
-        />
-        <div className='text-sidebar-foreground relative z-20 mt-auto'>
-          <blockquote className='space-y-2'>
-            <p className='text-lg'>
-              &ldquo;This starter template has saved me countless hours of work and helped me
-              deliver projects to my clients faster than ever before.&rdquo;
-            </p>
-            <footer className='text-sidebar-foreground/70 text-sm'>Random Dude</footer>
-          </blockquote>
+        <InteractiveGridPattern className='absolute inset-0 h-full w-full opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]' />
+        <div className='relative z-10 max-w-lg space-y-4'>
+          <p className='text-sm font-semibold tracking-widest text-primary'>DANOO B · LEARNING INTELLIGENCE</p>
+          <h2 className='text-4xl font-bold leading-[1.4]'>هر دانش‌آموز، یک مسیر یادگیری هوشمند.</h2>
+          <p className='text-sidebar-foreground/70 leading-8'>ابزارهای مدیریتی دانوب برای پشتیبانی از یادگیری عمیق، معلمان و خانواده‌ها.</p>
         </div>
-      </div>
-      <div className='flex h-full items-center justify-center p-4 lg:p-8'>
-        <div className='flex w-full max-w-md flex-col items-center justify-center space-y-6'>
-          <ClerkSignInForm />
-        </div>
-      </div>
-    </div>
+        <p className='relative z-10 text-xs text-sidebar-foreground/50'>© {new Date().getFullYear()} DanooB</p>
+      </section>
+      <section className='flex items-center justify-center p-6 sm:p-10'>
+        <div className='w-full max-w-md rounded-3xl border bg-card p-7 shadow-xl shadow-black/5 sm:p-9'><AuthForm /></div>
+      </section>
+    </main>
   );
 }

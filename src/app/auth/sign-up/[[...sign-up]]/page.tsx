@@ -1,11 +1,5 @@
-import { Metadata } from 'next';
-import SignUpViewPage from '@/features/auth/components/sign-up-view';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Authentication | Sign Up',
-  description: 'Sign Up page for authentication.'
-};
-
-export default function Page() {
-  return <SignUpViewPage />;
+export default function SignUpPage() {
+  redirect('/auth/sign-in');
 }

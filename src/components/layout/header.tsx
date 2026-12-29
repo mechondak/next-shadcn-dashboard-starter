@@ -9,8 +9,8 @@ import { NotificationCenter } from '@/features/notifications/components/notifica
 
 export default function Header() {
   return (
-    <header className='flex h-14 shrink-0 items-center gap-3 border-b px-3 md:px-4'>
-      <div className='flex min-w-0 flex-1 items-center'>
+    <header className='flex h-14 min-w-0 shrink-0 items-center gap-2 border-b px-2 sm:gap-3 sm:px-3 md:px-4'>
+      <div className='flex min-w-0 flex-1 items-center overflow-hidden'>
         <SidebarToggle />
         <Separator
           orientation='vertical'
@@ -19,7 +19,7 @@ export default function Header() {
         <Breadcrumbs />
       </div>
 
-      <div className='flex shrink-0 items-center gap-1'>
+      <div className='flex shrink-0 items-center gap-0.5 sm:gap-1'>
         <SearchInput />
         <CtaGithub />
         <ThemeModeToggle />
