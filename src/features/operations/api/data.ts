@@ -83,3 +83,28 @@ export async function getCurriculumReviewQueue(): Promise<CurriculumReviewRow[] 
       reviewStatus: String(r.review_status), createdAt: new Date(String(r.created_at)).toISOString() }));
   } catch (error) { console.error('[danoob:operations] Curriculum review queue failed', error); return null; }
 }
+
+export type ProcessingJobRow = {
+  id: string; bookId: string; title: string; grade: number; academicYear: string;
+  status: string; stage: string; attempts: number; maxAttempts: number;
+  errorCode: string | null; errorMessage: string | null; createdAt: string;
+};
+
+export async function getCurriculumProcessingJobs(): Promise<ProcessingJobRow[] | null> {
+  const sql = getSql(); if (!sql) return null;
+  try {
+    const rows = await sql`
+      SELECT j.id, j.book_id, j.status, j.stage, j.attempt_count, j.max_attempts,
+        j.error_code, j.error_message, j.created_at, b.title, b.grade_level, b.academic_year
+      FROM danoob.curriculum_processing_jobs j
+      JOIN danoob.curriculum_books b ON b.id = j.book_id
+      ORDER BY CASE j.status WHEN 'failed' THEN 0 WHEN 'running' THEN 1 WHEN 'queued' THEN 2 ELSE 3 END,
+        j.created_at DESC LIMIT 100
+    `;
+    return rows.map((r) => ({ id: String(r.id), bookId: String(r.book_id), title: String(r.title),
+      grade: Number(r.grade_level), academicYear: String(r.academic_year), status: String(r.status),
+      stage: String(r.stage), attempts: Number(r.attempt_count), maxAttempts: Number(r.max_attempts),
+      errorCode: r.error_code ? String(r.error_code) : null, errorMessage: r.error_message ? String(r.error_message) : null,
+      createdAt: new Date(String(r.created_at)).toISOString() }));
+  } catch (error) { console.error('[danoob:operations] Processing jobs failed', error); return null; }
+}
