@@ -83,6 +83,17 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Teacher/supporter approval before activating skills.
 - [ ] Keep all other grades in draft until pilot evaluation.
 
+## Coaching loop and operational learning APIs
+
+- [x] Learning session start API linked to a learner and optional owned plan item.
+- [x] Session completion API with learner engagement feedback (difficulty, boredom/engagement, confidence) and plan-item completion.
+- [x] Human approval endpoint for draft learning plans; approval does not automatically message students.
+- [x] Due spaced-review queue API for each learner.
+- [x] Teacher/admin reward award API with bounded points and idempotent source reference.
+- [ ] Learner-facing lesson player and interactive feedback flow.
+- [ ] Adaptive next-activity policy combining mastery gain, engagement feedback, fatigue and learner choice.
+- [ ] End-to-end Telegram/n8n delivery with teacher/supporter visibility and opt-out controls.
+
 ## Diagnostic assessment delivery (development)
 
 - [x] Diagnostic run and run-item schema with grade/subject boundaries, difficulty adaptation state and response capture.
