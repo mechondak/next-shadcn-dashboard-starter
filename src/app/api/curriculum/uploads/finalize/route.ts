@@ -1,4 +1,5 @@
 import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import { createHash } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -31,15 +32,16 @@ export async function POST(request: Request) {
   const item = parsed.data;
   const expectedStage = item.grade <= 6 ? 'primary' : item.grade <= 9 ? 'lower_secondary' : 'upper_secondary';
   try {
-    const expectedChecksum = Buffer.from(item.sha256, 'hex').toString('base64');
-    const head = await storage.client.send(new HeadObjectCommand({ Bucket: storage.bucket, Key: item.objectKey, ChecksumMode: 'ENABLED' }));
-    const prefixObject = await storage.client.send(new GetObjectCommand({ Bucket: storage.bucket, Key: item.objectKey, Range: 'bytes=0-4' }));
-    const prefixBytes = await prefixObject.Body?.transformToByteArray();
-    const isPdf = prefixBytes ? new TextDecoder().decode(prefixBytes) === '%PDF-' : false;
+    const head = await storage.client.send(new HeadObjectCommand({ Bucket: storage.bucket, Key: item.objectKey }));
     if (Number(head.ContentLength) !== item.fileSizeBytes || head.ContentType !== 'application/pdf'
-      || head.Metadata?.sha256?.toLowerCase() !== item.sha256.toLowerCase()
-      || head.ChecksumSHA256 !== expectedChecksum || !isPdf) {
+      || head.Metadata?.sha256?.toLowerCase() !== item.sha256.toLowerCase()) {
       return NextResponse.json({ error: 'فایل ذخیره‌شده با مشخصات ارسال‌شده مطابقت ندارد؛ ثبت کتاب متوقف شد.' }, { status: 409 });
+    }
+    const object = await storage.client.send(new GetObjectCommand({ Bucket: storage.bucket, Key: item.objectKey }));
+    const objectBytes = await object.Body?.transformToByteArray();
+    if (!objectBytes || new TextDecoder().decode(objectBytes.slice(0, 5)) !== '%PDF-'
+      || createHash('sha256').update(objectBytes).digest('hex') !== item.sha256.toLowerCase()) {
+      return NextResponse.json({ error: 'محتوای فایل با امضای PDF یا SHA-256 اعلام‌شده مطابقت ندارد.' }, { status: 409 });
     }
     const sql = neon(connectionString);
     const rows = await sql`
