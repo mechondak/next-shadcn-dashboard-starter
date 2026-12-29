@@ -1,4 +1,4 @@
-import { HeadObjectCommand } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { neon } from '@neondatabase/serverless';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -31,9 +31,14 @@ export async function POST(request: Request) {
   const item = parsed.data;
   const expectedStage = item.grade <= 6 ? 'primary' : item.grade <= 9 ? 'lower_secondary' : 'upper_secondary';
   try {
-    const head = await storage.client.send(new HeadObjectCommand({ Bucket: storage.bucket, Key: item.objectKey }));
+    const expectedChecksum = Buffer.from(item.sha256, 'hex').toString('base64');
+    const head = await storage.client.send(new HeadObjectCommand({ Bucket: storage.bucket, Key: item.objectKey, ChecksumMode: 'ENABLED' }));
+    const prefixObject = await storage.client.send(new GetObjectCommand({ Bucket: storage.bucket, Key: item.objectKey, Range: 'bytes=0-4' }));
+    const prefixBytes = await prefixObject.Body?.transformToByteArray();
+    const isPdf = prefixBytes ? new TextDecoder().decode(prefixBytes) === '%PDF-' : false;
     if (Number(head.ContentLength) !== item.fileSizeBytes || head.ContentType !== 'application/pdf'
-      || head.Metadata?.sha256?.toLowerCase() !== item.sha256.toLowerCase()) {
+      || head.Metadata?.sha256?.toLowerCase() !== item.sha256.toLowerCase()
+      || head.ChecksumSHA256 !== expectedChecksum || !isPdf) {
       return NextResponse.json({ error: 'فایل ذخیره‌شده با مشخصات ارسال‌شده مطابقت ندارد؛ ثبت کتاب متوقف شد.' }, { status: 409 });
     }
     const sql = neon(connectionString);
