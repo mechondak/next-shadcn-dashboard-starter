@@ -83,6 +83,16 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Teacher/supporter approval before activating skills.
 - [ ] Keep all other grades in draft until pilot evaluation.
 
+## Operational coach studio (admin development pilot)
+
+- [x] Responsive coach workspace with learner selection, progress summary, mastery/confidence, due reviews and rewards.
+- [x] One-click launch for lesson, practice, game, review and video learning sessions.
+- [x] Weekly plan draft generation surfaced in the coach workspace, with explicit human-approval status.
+- [x] Approved grade-matched media discovery surfaced in the coach workspace.
+- [x] Achievement and points history surfaced in the coach workspace.
+- [ ] Replace admin-only UUID entry with scoped school/teacher/student identity resolution before learner rollout.
+- [ ] Add student-facing lesson player and verified assessment attempt submission.
+
 ## Coaching loop and operational learning APIs
 
 - [x] Learning session start API linked to a learner and optional owned plan item.
