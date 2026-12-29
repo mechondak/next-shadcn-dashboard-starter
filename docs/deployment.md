@@ -60,14 +60,14 @@ The admin application uses Neon Auth and a restricted Neon development database 
 
 ### Private textbook storage
 
-The textbook upload panel uses S3-compatible private object storage. Configure these server-only variables:
+The textbook upload panel uses the existing private Neon Object Storage bucket `curriculum-source-files` on the `danoob-foundation-dev` branch. Configure these server-only variables in the application host (Vercel Preview environment):
 
-- `CURRICULUM_S3_ENDPOINT`
-- `CURRICULUM_S3_REGION`
-- `CURRICULUM_S3_BUCKET`
-- `CURRICULUM_S3_ACCESS_KEY_ID`
-- `CURRICULUM_S3_SECRET_ACCESS_KEY`
+- `AWS_ENDPOINT_URL_S3=https://br-mute-term-bly6h7o4.storage.c-17.us-east-1.aws.neon.tech`
+- `AWS_REGION=us-east-1`
+- `AWS_ACCESS_KEY_ID` (the scoped Neon credential's `token_id`)
+- `AWS_SECRET_ACCESS_KEY` (the scoped Neon credential's `s3_secret_access_key`)
+- `CURRICULUM_S3_BUCKET=curriculum-source-files`
 
-Create a private bucket; public object access must remain disabled. Configure bucket CORS to allow the exact admin-panel origin (localhost during development and the deployed development-panel origin), the `PUT` method, and request headers `content-type`, `x-amz-meta-sha256` and `x-amz-checksum-sha256`. Expose no storage credentials to the browser. Upload URLs expire after five minutes and files are limited to PDF and 50 MB.
+The private bucket already exists on the development branch. Keep public object access disabled. Configure bucket CORS to allow only the exact admin-panel origin, the `PUT` method, and request headers `content-type`, `x-amz-meta-sha256` and `x-amz-checksum-sha256`. Expose no storage credentials to the browser. Upload URLs expire after five minutes and files are limited to PDF and 50 MB.
 
 After upload, the API verifies object size, MIME type and SHA-256 metadata before inserting the book and a queued ingestion job. This does not itself run a PDF parser: an ingestion worker must consume `danoob.curriculum_processing_jobs` before the book can be converted into learning-ready chunks. Source verification and educational approval remain human-controlled.
