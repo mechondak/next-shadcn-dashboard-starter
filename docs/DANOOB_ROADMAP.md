@@ -108,6 +108,8 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Personalized annual/term/weekly/daily plans.
 - [ ] Interactive lessons and adaptive practice.
 - [x] First mastery engine iteration: weighted evidence, confidence and review interval calculation deployed to DEV (v1.0; requires pilot calibration before production use).
+- [x] Admin-only learning evidence API: validates evidence, records observer attribution, recomputes mastery and returns confidence/review recommendation.
+- [x] Prerequisite-aware weekly plan draft API: selects active same-grade skills, prioritizes unassessed/weak/due skills, gates unmet prerequisites and creates reviewable draft items; no automatic student delivery.
 - [ ] Spaced review and remediation.
 - [ ] Above-grade content approval and safeguards.
 
