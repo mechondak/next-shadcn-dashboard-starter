@@ -3,6 +3,10 @@ import 'server-only';
 import { neon } from '@neondatabase/serverless';
 
 export type OverviewMetrics = {
+  totalSchools: number;
+  totalBranches: number;
+  totalClassrooms: number;
+  totalTeachers: number;
   totalStudents: number;
   totalBooks: number;
   totalSkills: number;
@@ -26,6 +30,10 @@ export async function getOverviewMetrics(): Promise<OverviewMetrics | null> {
     const sql = neon(connectionString);
     const [row] = await sql`
       SELECT
+        (SELECT count(*)::int FROM danoob.schools WHERE status = 'active') AS total_schools,
+        (SELECT count(*)::int FROM danoob.school_branches WHERE status = 'active') AS total_branches,
+        (SELECT count(*)::int FROM danoob.classrooms WHERE status = 'active') AS total_classrooms,
+        (SELECT count(DISTINCT user_id)::int FROM danoob.school_memberships WHERE role = 'teacher' AND status = 'active') AS total_teachers,
         (SELECT count(*)::int FROM danoob.students WHERE profile_status = 'active') AS total_students,
         (SELECT count(*)::int FROM danoob.curriculum_books) AS total_books,
         (SELECT count(*)::int FROM danoob.skills) AS total_skills,
@@ -65,6 +73,10 @@ export async function getOverviewMetrics(): Promise<OverviewMetrics | null> {
 
     if (!row) return null;
     return {
+      totalSchools: Number(row.total_schools ?? 0),
+      totalBranches: Number(row.total_branches ?? 0),
+      totalClassrooms: Number(row.total_classrooms ?? 0),
+      totalTeachers: Number(row.total_teachers ?? 0),
       totalStudents: Number(row.total_students ?? 0),
       totalBooks: Number(row.total_books ?? 0),
       totalSkills: Number(row.total_skills ?? 0),
