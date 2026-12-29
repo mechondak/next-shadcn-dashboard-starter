@@ -19,6 +19,7 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] Audit events for school/branch/year/class creation.
 - [x] Additive organization schema migration 20261229_001 tested on isolated Neon branch and applied to DEV.
 - [x] Integration-role lockdown migration 20261229_002 applied to DEV; direct CRUD access to organization/authorization tables revoked from danoob_api.
+- [x] Grade-range migration 20261229_003 aligned students, skills, classes and enrollment to grades 2–12.
 - [x] Central architecture baseline and authorization matrix documented.
 - [x] Dashboard widgets initial catalogue and local preference prototype.
 - [x] Read-only user and student directories connected to DEV data.
