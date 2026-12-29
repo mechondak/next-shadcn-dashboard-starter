@@ -24,6 +24,7 @@ export const navGroups: NavGroup[] = [
     label: 'صف‌های عملیاتی',
     items: [
       { title: 'درخواست‌های ثبت‌نام', url: '/dashboard/enrollment-requests', icon: 'teams', isActive: false, items: [] },
+      { title: 'صف پردازش کتاب‌ها', url: '/dashboard/curriculum/processing', icon: 'settings', isActive: false, items: [] },
       { title: 'بازبینی محتوای آموزشی', url: '/dashboard/curriculum/review', icon: 'page', isActive: false, items: [] },
       { title: 'نظارت و پیگیری محرمانه', url: '/dashboard/safety', icon: 'lock', isActive: false, items: [] }
     ]
