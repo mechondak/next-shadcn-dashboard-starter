@@ -19,7 +19,7 @@ export default function SchoolDetailView({ school }: { school: SchoolDetail }) {
   const [classGrade, setClassGrade] = useState('7');
   const [classSection, setClassSection] = useState('الف');
   const [teacherUserId, setTeacherUserId] = useState('');
-  const [busy, setBusy] = useState<'branch' | 'year' | null>(null);
+  const [busy, setBusy] = useState<'branch' | 'year' | 'classroom' | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
