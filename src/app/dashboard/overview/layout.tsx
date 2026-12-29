@@ -1,11 +1,13 @@
 import PageContainer from '@/components/layout/page-container';
 import { getOverviewMetrics } from '@/features/overview/api/data';
 import { OverviewMetricsSummary, OverviewModuleCards, OverviewVisuals } from '@/features/overview/components/overview-visuals';
+import { getOperationsSnapshot } from '@/features/operations/api/snapshot';
+import { OperationsSnapshot } from '@/features/operations/components/operations-snapshot';
 
 export const dynamic = 'force-dynamic';
 
 export default async function OverViewLayout() {
-  const metrics = await getOverviewMetrics();
+  const [metrics, operations] = await Promise.all([getOverviewMetrics(), getOperationsSnapshot()]);
 
   return (
     <PageContainer>
@@ -36,6 +38,7 @@ export default async function OverViewLayout() {
           </div>
         </header>
 
+        <OperationsSnapshot snapshot={operations} />
         <OverviewMetricsSummary metrics={metrics} />
         <OverviewModuleCards metrics={metrics} />
         <OverviewVisuals metrics={metrics} />
