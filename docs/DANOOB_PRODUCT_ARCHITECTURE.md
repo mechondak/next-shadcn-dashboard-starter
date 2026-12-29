@@ -107,3 +107,26 @@ The matrix is a product baseline. Exact per-action policy must be encoded server
 - Never alter production branch or original n8n workflow.
 - Add migrations as versioned SQL files. Test on an isolated child branch before applying to shared DEV.
 - Do not enable student-facing curriculum skills until official grade/textbook alignment and educational review are complete.
+
+
+## Delivery status — 2026-12-29
+
+### Completed in DEV
+- The organization migration was applied to the Neon development branch after successful application on an isolated child branch.
+- School directory and school detail pages are implemented.
+- Platform-admin school creation, branch creation, academic-year creation, and classroom creation endpoints are implemented.
+- Organization mutations write audit events and use exact Neon Auth subject mapping into the central identity model.
+- Classroom homeroom teacher assignment requires an active teacher membership in the same school.
+- Class enrollment constraints prevent cross-school and cross-academic-year linking at the database layer.
+
+### In progress
+- Full role-to-permission policy and school-admin delegation.
+- Enrollment code lifecycle and approval workflow.
+- Student roster, class transfers and guardian relationship administration.
+- Server-persisted role-scoped widget preferences.
+- Responsive visual QA across phone, tablet and desktop breakpoints.
+
+### Not enabled
+- No schools or classes have been seeded as fake operational data.
+- No student curriculum skills have been activated.
+- No changes to the production Neon branch or original n8n workflow.
