@@ -79,3 +79,13 @@ CURRICULUM_UPLOAD_ORIGINS="https://<your-danoob-preview-domain>" bun run storage
 ```
 
 For local-only development, use `http://localhost:3000`. Do not use `*` or add the Production origin to the development bucket.
+
+### Curriculum PDF worker
+
+The development n8n workflow `DanooB — Curriculum PDF Ingestion Worker` (workflow ID `C4vfzAVKrfO2TiSE`, folder `DanooB Next`) is created but intentionally inactive. It polls every five minutes in `Asia/Tehran` and calls:
+
+`POST /api/internal/curriculum/process-next`
+
+The endpoint requires `DANOO_API_SECRET` (or `DANOO_WORKER_SECRET`) to match the value in the existing n8n `DanooB API — X-Secret` header credential. Set that variable only in the Vercel Preview environment. Do not activate the workflow until this is configured and the private storage variables above are present.
+
+The worker claims one queued job at a time using row locking, verifies the stored file's size, PDF signature and SHA-256, extracts embedded text with PDF.js, writes page/chunk records as pending review, and records retry/error metrics. It does not OCR scanned PDFs; those are marked `OCR_REQUIRED` for an OCR/manual step. Extracted content remains pending human review and is never automatically published as a learning resource.
