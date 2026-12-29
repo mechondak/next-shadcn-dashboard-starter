@@ -31,6 +31,8 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] Use the existing private Neon Object Storage bucket with a branch-scoped read/write credential.
 - [x] Add an explicit-origin CORS setup script for browser uploads.
 - [x] Curriculum ingestion job monitor and processing queue visibility.
+- [x] PDF.js ingestion worker endpoint with safe job claiming, file integrity verification, page/chunk extraction, retry handling and human-review gating.
+- [x] n8n polling workflow created in DanooB Next folder; intentionally inactive pending Preview secrets and storage CORS configuration.
 
 ## Design governance
 
