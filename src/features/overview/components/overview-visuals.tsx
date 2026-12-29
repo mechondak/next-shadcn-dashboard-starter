@@ -30,10 +30,10 @@ function MetricCard({ label, value, hint, icon, accent }: { label: string; value
 
 function MetricsSummary({ metrics }: { metrics: OverviewMetrics | null }) {
   const cards = [
-    { label: 'دانش‌آموزان فعال', value: metrics ? metrics.totalStudents : null, hint: metrics ? 'پروفایل فعال در پایگاه دانوب' : 'اتصال داده برقرار نیست', icon: '◉', accent: 'from-sky-500/70 to-transparent' },
-    { label: 'کتاب‌های درسی', value: metrics ? metrics.totalBooks : null, hint: metrics ? 'منابع ثبت‌شده در مخزن' : 'اتصال داده برقرار نیست', icon: '▤', accent: 'from-violet-500/70 to-transparent' },
-    { label: 'مهارت‌های آموزشی', value: metrics ? metrics.totalSkills : null, hint: metrics ? (metrics.activeSkills) + ' مهارت فعال · ' + (metrics.draftSkills) + ' پیش‌نویس' : 'اتصال داده برقرار نیست', icon: '⌘', accent: 'from-amber-500/70 to-transparent' },
-    { label: 'شواهد یادگیری', value: metrics ? metrics.evidenceCount : null, hint: metrics ? 'ثبت‌شده از تمرین و ارزیابی' : 'اتصال داده برقرار نیست', icon: '↗', accent: 'from-emerald-500/70 to-transparent' }
+    { label: 'دانش‌آموزان فعال', value: metrics ? metrics.totalStudents : null, hint: metrics ? 'پروفایل فعال در پایگاه دانوب' : 'اتصال داده برقرار نیست', icon: '◉', accent: 'from-chart-1/70 to-transparent' },
+    { label: 'کتاب‌های درسی', value: metrics ? metrics.totalBooks : null, hint: metrics ? 'منابع ثبت‌شده در مخزن' : 'اتصال داده برقرار نیست', icon: '▤', accent: 'from-chart-2/70 to-transparent' },
+    { label: 'مهارت‌های آموزشی', value: metrics ? metrics.totalSkills : null, hint: metrics ? (metrics.activeSkills) + ' مهارت فعال · ' + (metrics.draftSkills) + ' پیش‌نویس' : 'اتصال داده برقرار نیست', icon: '⌘', accent: 'from-chart-3/70 to-transparent' },
+    { label: 'شواهد یادگیری', value: metrics ? metrics.evidenceCount : null, hint: metrics ? 'ثبت‌شده از تمرین و ارزیابی' : 'اتصال داده برقرار نیست', icon: '↗', accent: 'from-chart-4/70 to-transparent' }
   ];
   return (
     <section className='grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4'>
@@ -86,9 +86,9 @@ function TrendChart({ metrics }: { metrics: OverviewMetrics | null }) {
 
 function SkillStatusChart({ metrics }: { metrics: OverviewMetrics | null }) {
   const statuses = [
-    { key: 'active', label: 'فعال', color: 'bg-emerald-500', count: metrics?.activeSkills ?? 0 },
-    { key: 'draft', label: 'پیش‌نویس', color: 'bg-amber-500', count: metrics?.draftSkills ?? 0 },
-    { key: 'retired', label: 'بایگانی', color: 'bg-slate-400', count: metrics?.retiredSkills ?? 0 }
+    { key: 'active', label: 'فعال', color: 'bg-chart-2', count: metrics?.activeSkills ?? 0 },
+    { key: 'draft', label: 'پیش‌نویس', color: 'bg-chart-3', count: metrics?.draftSkills ?? 0 },
+    { key: 'retired', label: 'بایگانی', color: 'bg-chart-4', count: metrics?.retiredSkills ?? 0 }
   ];
   const max = Math.max(1, ...statuses.map((item) => item.count));
   return (
@@ -117,7 +117,7 @@ function SkillStatusChart({ metrics }: { metrics: OverviewMetrics | null }) {
 
 function GradeDistributionChart({ metrics }: { metrics: OverviewMetrics | null }) {
   const byGrade = new Map((metrics?.studentsByGrade ?? []).map((item) => [item.grade, item.count]));
-  const values = Array.from({ length: 12 }, (_, index) => ({ grade: index + 1, count: byGrade.get(index + 1) ?? 0 }));
+  const values = Array.from({ length: 11 }, (_, index) => ({ grade: index + 2, count: byGrade.get(index + 2) ?? 0 }));
   const max = Math.max(1, ...values.map((item) => item.count));
   return (
     <section className='min-w-0 rounded-2xl border bg-card p-4 sm:p-5'>
@@ -236,7 +236,7 @@ export function OverviewModuleCards({ metrics }: { metrics: OverviewMetrics | nu
               <span className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
                 {index === 0 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M5 3h10l4 4v14H5z'/><path d='M14 3v5h5M8 13h8M8 17h8'/></svg> : index === 1 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><circle cx='12' cy='5' r='2'/><circle cx='5' cy='18' r='2'/><circle cx='19' cy='18' r='2'/><path d='M12 7v5M12 12 5 16M12 12l7 4'/></svg> : index === 2 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg> : <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M4 19V5M4 19h17'/><path d='m7 15 4-4 3 3 6-7'/></svg>}
               </span>
-              <span className={'rounded-full border px-2.5 py-1 text-[10px] ' + (module.tone === 'success' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : module.tone === 'warning' ? 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300')}>{module.state}</span>
+              <span className={'rounded-full border px-2.5 py-1 text-[10px] ' + (module.tone === 'success' ? 'border-chart-2/20 bg-chart-2/10 text-chart-2' : module.tone === 'warning' ? 'border-chart-3/20 bg-chart-3/10 text-chart-3' : 'border-chart-1/20 bg-chart-1/10 text-chart-1')}>{module.state}</span>
             </div>
             <h3 className='mt-4 font-semibold'>{module.title}</h3>
             <p className='mt-2 text-xs leading-6 text-muted-foreground'>{module.detail}</p>
