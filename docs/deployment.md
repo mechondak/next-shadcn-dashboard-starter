@@ -68,7 +68,7 @@ The textbook upload panel uses the existing private Neon Object Storage bucket `
 - `AWS_SECRET_ACCESS_KEY` (the scoped Neon credential's `s3_secret_access_key`)
 - `CURRICULUM_S3_BUCKET=curriculum-source-files`
 
-The private bucket already exists on the development branch. Keep public object access disabled. Configure bucket CORS to allow only the exact admin-panel origin, the `PUT` method, and request headers `content-type`, `x-amz-meta-sha256` and `x-amz-checksum-sha256`. Expose no storage credentials to the browser. Upload URLs expire after five minutes and files are limited to PDF and 50 MB.
+The private bucket already exists on the development branch. Keep public object access disabled. Configure bucket CORS to allow only the exact admin-panel origin, the `PUT` method, and request headers `content-type` and `x-amz-meta-sha256`. Expose no storage credentials to the browser. Upload URLs expire after five minutes and files are limited to PDF and 50 MB.
 
 After upload, the API verifies object size, MIME type and SHA-256 metadata before inserting the book and a queued ingestion job. This does not itself run a PDF parser: an ingestion worker must consume `danoob.curriculum_processing_jobs` before the book can be converted into learning-ready chunks. Source verification and educational approval remain human-controlled.
 
