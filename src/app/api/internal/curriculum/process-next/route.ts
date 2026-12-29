@@ -12,8 +12,8 @@ type ExtractedPage = { pageNumber: number; rawText: string; normalizedText: stri
 type Chunk = { pageStart: number; pageEnd: number; contentText: string; contentHash: string; estimatedTokens: number; metadata: Record<string, unknown> };
 
 function authorized(request: Request) {
-  const expected = process.env.DANOO_WORKER_SECRET;
-  const supplied = request.headers.get('x-danoob-worker-secret') ?? '';
+  const expected = process.env.DANOO_API_SECRET ?? process.env.DANOO_WORKER_SECRET;
+  const supplied = request.headers.get('x-secret') ?? request.headers.get('x-danoob-worker-secret') ?? '';
   if (!expected || !supplied) return false;
   const a = Buffer.from(expected);
   const b = Buffer.from(supplied);
