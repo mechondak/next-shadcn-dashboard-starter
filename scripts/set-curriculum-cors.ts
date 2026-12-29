@@ -21,7 +21,7 @@ async function main() {
       CORSRules: [{
         AllowedOrigins: origins,
         AllowedMethods: ['PUT'],
-        AllowedHeaders: ['content-type', 'x-amz-meta-sha256', 'x-amz-checksum-sha256'],
+        AllowedHeaders: ['content-type', 'x-amz-meta-sha256'],
         ExposeHeaders: ['ETag'],
         MaxAgeSeconds: 3000
       }]
