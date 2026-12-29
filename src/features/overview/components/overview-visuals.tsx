@@ -30,10 +30,14 @@ function MetricCard({ label, value, hint, icon, accent }: { label: string; value
 
 function MetricsSummary({ metrics }: { metrics: OverviewMetrics | null }) {
   const cards = [
-    { label: 'دانش‌آموزان فعال', value: metrics ? metrics.totalStudents : null, hint: metrics ? 'پروفایل فعال در پایگاه دانوب' : 'اتصال داده برقرار نیست', icon: '◉', accent: 'from-chart-1/70 to-transparent' },
-    { label: 'کتاب‌های درسی', value: metrics ? metrics.totalBooks : null, hint: metrics ? 'منابع ثبت‌شده در مخزن' : 'اتصال داده برقرار نیست', icon: '▤', accent: 'from-chart-2/70 to-transparent' },
-    { label: 'مهارت‌های آموزشی', value: metrics ? metrics.totalSkills : null, hint: metrics ? (metrics.activeSkills) + ' مهارت فعال · ' + (metrics.draftSkills) + ' پیش‌نویس' : 'اتصال داده برقرار نیست', icon: '⌘', accent: 'from-chart-3/70 to-transparent' },
-    { label: 'شواهد یادگیری', value: metrics ? metrics.evidenceCount : null, hint: metrics ? 'ثبت‌شده از تمرین و ارزیابی' : 'اتصال داده برقرار نیست', icon: '↗', accent: 'from-chart-4/70 to-transparent' }
+    { label: 'مدارس فعال', value: metrics ? metrics.totalSchools : null, hint: 'مدارس ثبت‌شده در ساختار سازمانی', icon: '⌂', accent: 'from-chart-1/70 to-transparent' },
+    { label: 'شعب فعال', value: metrics ? metrics.totalBranches : null, hint: 'شعب زیرمجموعه مدارس', icon: '⌘', accent: 'from-chart-2/70 to-transparent' },
+    { label: 'کلاس‌های فعال', value: metrics ? metrics.totalClassrooms : null, hint: 'کلاس‌های دارای وضعیت فعال', icon: '▦', accent: 'from-chart-3/70 to-transparent' },
+    { label: 'معلمان فعال', value: metrics ? metrics.totalTeachers : null, hint: 'عضویت فعال در مدارس', icon: '♙', accent: 'from-chart-4/70 to-transparent' },
+    { label: 'دانش‌آموزان فعال', value: metrics ? metrics.totalStudents : null, hint: 'پروفایل فعال در پایگاه دانوب', icon: '◉', accent: 'from-chart-1/70 to-transparent' },
+    { label: 'کتاب‌های درسی', value: metrics ? metrics.totalBooks : null, hint: 'منابع ثبت‌شده در مخزن', icon: '▤', accent: 'from-chart-2/70 to-transparent' },
+    { label: 'مهارت‌های آموزشی', value: metrics ? metrics.totalSkills : null, hint: metrics ? metrics.activeSkills + ' مهارت فعال · ' + metrics.draftSkills + ' پیش‌نویس' : 'اتصال داده برقرار نیست', icon: '⌘', accent: 'from-chart-3/70 to-transparent' },
+    { label: 'شواهد یادگیری', value: metrics ? metrics.evidenceCount : null, hint: 'ثبت‌شده از تمرین و ارزیابی', icon: '↗', accent: 'from-chart-4/70 to-transparent' }
   ];
   return (
     <section className='grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4'>
