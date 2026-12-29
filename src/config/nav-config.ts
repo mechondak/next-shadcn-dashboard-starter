@@ -21,6 +21,14 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    label: 'صف‌های عملیاتی',
+    items: [
+      { title: 'درخواست‌های ثبت‌نام', url: '/dashboard/enrollment-requests', icon: 'teams', isActive: false, items: [] },
+      { title: 'بازبینی محتوای آموزشی', url: '/dashboard/curriculum/review', icon: 'page', isActive: false, items: [] },
+      { title: 'نظارت و پیگیری محرمانه', url: '/dashboard/safety', icon: 'shield', isActive: false, items: [] }
+    ]
+  },
+  {
     label: 'محتوای آموزشی',
     items: [
       { title: 'کتاب‌های درسی', url: '/dashboard/curriculum/books', icon: 'page', isActive: false, items: [] },
