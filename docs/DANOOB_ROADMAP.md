@@ -27,7 +27,7 @@ Source of truth for project execution status. Update this file whenever a milest
 ## Design governance
 
 - [x] Official Figma file designated as the Design Source of Truth.
-- [x] Design foundations, responsive rules, accessibility and motion constraints documented in `docs/DANOOOB_DESIGN_SOURCE_OF_TRUTH.md`.
+- [x] Design foundations, responsive rules, accessibility and motion constraints documented in `docs/DANOOB_DESIGN_SOURCE_OF_TRUTH.md`.
 - [ ] Complete high-fidelity Figma screen-to-code audit for all six panels when Figma MCP access is available; do not infer uninspected screen details.
 
 ## Current milestone — Admin and support console
