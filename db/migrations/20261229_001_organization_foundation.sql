@@ -81,9 +81,13 @@ CREATE TABLE IF NOT EXISTS danoob.classroom_staff (
 CREATE INDEX IF NOT EXISTS classroom_staff_user_idx
   ON danoob.classroom_staff (user_id, classroom_id);
 
+ALTER TABLE danoob.students
+  ADD CONSTRAINT students_school_id_id_key UNIQUE (school_id, id);
+
 CREATE TABLE IF NOT EXISTS danoob.classroom_enrollments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  student_id uuid NOT NULL REFERENCES danoob.students(id) ON DELETE CASCADE,
+  school_id uuid NOT NULL,
+  student_id uuid NOT NULL,
   classroom_id uuid NOT NULL,
   academic_year_id uuid NOT NULL,
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'transferred', 'completed', 'withdrawn')),
@@ -91,7 +95,8 @@ CREATE TABLE IF NOT EXISTS danoob.classroom_enrollments (
   ended_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT classroom_enrollments_dates_check CHECK (ended_at IS NULL OR ended_at >= enrolled_at),
-  CONSTRAINT classroom_enrollments_class_year_fkey FOREIGN KEY (classroom_id, academic_year_id) REFERENCES danoob.classrooms(id, academic_year_id) ON DELETE CASCADE
+  CONSTRAINT classroom_enrollments_student_school_fkey FOREIGN KEY (school_id, student_id) REFERENCES danoob.students(school_id, id) ON DELETE CASCADE,
+  CONSTRAINT classroom_enrollments_class_year_fkey FOREIGN KEY (school_id, classroom_id, academic_year_id) REFERENCES danoob.classrooms(school_id, id, academic_year_id) ON DELETE CASCADE
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS classroom_enrollments_one_active_per_year
