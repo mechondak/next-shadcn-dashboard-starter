@@ -54,10 +54,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ reque
           WHERE r.id = ${requestId} AND r.status = 'pending'
           FOR UPDATE OF r
         ), student AS (
-          INSERT INTO danoob.students (school_id, user_id, display_name, official_grade, profile_status)
-          SELECT school_id, applicant_user_id, display_name, grade_level, 'active' FROM target
-          ON CONFLICT (user_id) DO UPDATE SET updated_at = now()
-          WHERE danoob.students.school_id = EXCLUDED.school_id
+          INSERT INTO danoob.students (school_id, display_name, official_grade, profile_status)
+          SELECT school_id, display_name, grade_level, 'active' FROM target
           RETURNING id, school_id
         ), classroom_link AS (
           INSERT INTO danoob.classroom_enrollments (school_id, student_id, classroom_id, academic_year_id, status)
@@ -83,7 +81,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ reque
         SELECT id, student_id FROM changed
       `;
     }
-    if (!updated[0]) return NextResponse.json({ error: 'درخواست پیدا نشد، قبلاً بررسی شده یا حساب دانش‌آموز با مدرسه دیگری مرتبط است.' }, { status: 409 });
+    if (!updated[0]) return NextResponse.json({ error: 'درخواست پیدا نشد، قبلاً بررسی شده یا پروفایل دانش‌آموز ایجاد نشد.' }, { status: 409 });
     return NextResponse.json({ success: true, requestId, decision: parsed.data.decision });
   } catch (error) {
     console.error('[danoob:enrollment-requests] Review failed', error);
