@@ -55,6 +55,7 @@ export type SchoolDetail = {
   branches: Array<{ id: string; name: string; code: string; status: string }>;
   academicYears: Array<{ id: string; label: string; branchId: string | null; branchName: string | null; startsOn: string; endsOn: string; status: string }>;
   classrooms: Array<{ id: string; grade: number; section: string; branchName: string | null; yearLabel: string; status: string; studentCount: number }>;
+  teachers: Array<{ id: string; displayName: string; email: string | null }>;
 };
 
 export async function getSchoolDetail(schoolId: string): Promise<SchoolDetail | null> {
@@ -62,7 +63,7 @@ export async function getSchoolDetail(schoolId: string): Promise<SchoolDetail | 
   if (!connectionString) return null;
   try {
     const sql = neon(connectionString);
-    const [schoolRows, branches, years, classrooms] = await Promise.all([
+    const [schoolRows, branches, years, classrooms, teachers] = await Promise.all([
       sql`SELECT id, name, timezone, status FROM danoob.schools WHERE id = ${schoolId} LIMIT 1`,
       sql`SELECT id, name, code, status FROM danoob.school_branches WHERE school_id = ${schoolId} ORDER BY name`,
       sql`SELECT y.id, y.label, y.branch_id, b.name AS branch_name, y.starts_on, y.ends_on, y.status
@@ -74,7 +75,11 @@ export async function getSchoolDetail(schoolId: string): Promise<SchoolDetail | 
           JOIN danoob.academic_years y ON y.id = c.academic_year_id
           LEFT JOIN danoob.school_branches b ON b.id = c.branch_id
           WHERE c.school_id = ${schoolId}
-          ORDER BY y.starts_on DESC, c.grade_level, c.section_name`
+          ORDER BY y.starts_on DESC, c.grade_level, c.section_name`,
+      sql`SELECT u.id, u.display_name, u.email FROM danoob.school_memberships sm
+          JOIN danoob.app_users u ON u.id = sm.user_id
+          WHERE sm.school_id = ${schoolId} AND sm.role = 'teacher' AND sm.status = 'active'
+          ORDER BY u.display_name LIMIT 500`
     ]);
     const school = schoolRows[0];
     if (!school) return null;
@@ -82,7 +87,8 @@ export async function getSchoolDetail(schoolId: string): Promise<SchoolDetail | 
       id: String(school.id), name: String(school.name), timezone: String(school.timezone), status: school.status as SchoolDetail['status'],
       branches: branches.map((row) => ({ id: String(row.id), name: String(row.name), code: String(row.code), status: String(row.status) })),
       academicYears: years.map((row) => ({ id: String(row.id), label: String(row.label), branchId: row.branch_id ? String(row.branch_id) : null, branchName: row.branch_name ? String(row.branch_name) : null, startsOn: String(row.starts_on), endsOn: String(row.ends_on), status: String(row.status) })),
-      classrooms: classrooms.map((row) => ({ id: String(row.id), grade: Number(row.grade_level), section: String(row.section_name), branchName: row.branch_name ? String(row.branch_name) : null, yearLabel: String(row.year_label), status: String(row.status), studentCount: Number(row.student_count ?? 0) }))
+      classrooms: classrooms.map((row) => ({ id: String(row.id), grade: Number(row.grade_level), section: String(row.section_name), branchName: row.branch_name ? String(row.branch_name) : null, yearLabel: String(row.year_label), status: String(row.status), studentCount: Number(row.student_count ?? 0) })),
+      teachers: teachers.map((row) => ({ id: String(row.id), displayName: String(row.display_name), email: row.email ? String(row.email) : null }))
     };
   } catch (error) {
     console.error('[danoob:schools] Failed to load school detail', error);
