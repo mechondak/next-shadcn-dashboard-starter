@@ -83,6 +83,18 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Teacher/supporter approval before activating skills.
 - [ ] Keep all other grades in draft until pilot evaluation.
 
+## Engagement and motivation system
+
+- [x] Student engagement profile schema: interests, preferred formats, preferred session length and motivation signals.
+- [x] Approved multimedia/game asset registry with grade, skill, accessibility, duration and content-rights metadata.
+- [x] Student rewards read API: auditable point balance, recent ledger and earned achievements.
+- [x] Idempotent points-award database function and initial achievement catalog.
+- [x] Approved-content discovery API restricted to the student's requested grade and reviewed/licensed assets.
+- [ ] Student-facing reward journey, avatar/collection progression, streaks and classroom-safe leaderboards.
+- [ ] Adaptive content selection using observed engagement and learning gain (not clicks or screen time alone).
+- [ ] Interactive game runtime, game event validation and evidence mapping to curriculum skills.
+- [ ] Audio/video/story delivery with captions, transcript, source/rights checks and teacher controls.
+
 ## Full approved learning-product scope (must not be dropped)
 
 - [ ] Learner 360 profile: grade, school/class context, diagnostic baseline, strengths, gaps, interests, learning preferences, pace and longitudinal progress.
