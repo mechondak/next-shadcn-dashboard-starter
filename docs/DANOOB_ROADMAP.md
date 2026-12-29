@@ -23,6 +23,10 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] Central architecture baseline and authorization matrix documented.
 - [x] Dashboard widgets initial catalogue and local preference prototype.
 - [x] Read-only user and student directories connected to DEV data.
+- [x] Admin enrollment review queue with audited approval/rejection and student profile creation.
+- [x] Restricted safety-case queue with human review, resolution notes and audit events.
+- [x] Curriculum content review queue with audited accept/reject actions.
+- [x] Live operational workload snapshot linked from the admin overview.
 
 ## Design governance
 
