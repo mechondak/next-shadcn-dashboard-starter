@@ -83,6 +83,24 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Teacher/supporter approval before activating skills.
 - [ ] Keep all other grades in draft until pilot evaluation.
 
+## Full approved learning-product scope (must not be dropped)
+
+- [ ] Learner 360 profile: grade, school/class context, diagnostic baseline, strengths, gaps, interests, learning preferences, pace and longitudinal progress.
+- [ ] Iranian curriculum map for grades 2–12: official subjects, textbooks, chapters, objectives, prerequisite graph and academic-year edition control.
+- [ ] Diagnostic assessment: adaptive entry assessment by subject/skill; distinguish unknown from weak; confidence and evidence trace.
+- [ ] Personalized planning: annual/term/weekly/daily plans with realistic workload, school timetable, deadlines, revision and automatic adaptation.
+- [ ] Teaching loop: explain → guided example → learner attempt → feedback → retrieval practice; adapt modality and difficulty.
+- [ ] Homework workflow: teacher assignment intake, student reminders, photo/audio/text submissions, task-match verification, rubric-based review and teacher escalation for uncertain cases.
+- [ ] Learning games: generate/curate safe HTML mini-games, quizzes and puzzles mapped to approved skills; record attempts and trusted score events.
+- [ ] Motivation: points, badges, streaks and game leaderboards backed by auditable events and anti-cheating rules.
+- [ ] Proactive coach: conversational help, encouragement, reflection and learner independence; never merely answer-copying.
+- [ ] Support/teacher oversight: early-warning signals, intervention queue, manual correction of AI inferences, approvals for above-grade content and full audit trail.
+- [ ] Guardian communication: scoped progress reports and school-approved notifications.
+- [ ] Daily operations: assignment deadlines and reminders (including 22:00 cutoff where configured), completion follow-up and nightly class/grade reports.
+- [ ] Safety: detect concerning messages and route to designated human support; no autonomous high-stakes decisions.
+- [ ] Multi-modal input: Persian text, images and audio; OCR/ASR confidence and human fallback for uncertain recognition.
+- [ ] Six distinct role-based workspaces: platform admin, school admin, supporter, teacher, student and guardian; responsive web and mobile.
+
 ## Subsequent product milestones
 
 ### 6. Learning engine
