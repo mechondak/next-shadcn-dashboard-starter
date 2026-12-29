@@ -24,6 +24,12 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] Dashboard widgets initial catalogue and local preference prototype.
 - [x] Read-only user and student directories connected to DEV data.
 
+## Design governance
+
+- [x] Official Figma file designated as the Design Source of Truth.
+- [x] Design foundations, responsive rules, accessibility and motion constraints documented in `docs/DANOOOB_DESIGN_SOURCE_OF_TRUTH.md`.
+- [ ] Complete high-fidelity Figma screen-to-code audit for all six panels when Figma MCP access is available; do not infer uninspected screen details.
+
 ## Current milestone — Admin and support console
 
 ### 1. Organization administration
