@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import type { SchoolAdminRow } from '@/features/schools/api/data';
 
 const fa = new Intl.NumberFormat('fa-IR');
@@ -75,7 +76,7 @@ export default function SchoolsView({ schools }: { schools: SchoolAdminRow[] | n
       {schools === null ? <div className='mt-5 rounded-xl border border-dashed p-7 text-center text-sm text-muted-foreground'>اطلاعات مدارس از پایگاه داده دریافت نشد. اتصال سرور را بررسی کن.</div>
         : filtered.length === 0 ? <div className='mt-5 rounded-xl border border-dashed p-8 text-center'><p className='font-medium'>{schools.length === 0 ? 'هنوز مدرسه‌ای ثبت نشده است' : 'نتیجه‌ای پیدا نشد'}</p><p className='mt-2 text-xs leading-6 text-muted-foreground'>{schools.length === 0 ? 'با ایجاد نخستین مدرسه، ساختار شعب، سال تحصیلی و کلاس‌ها را تکمیل می‌کنیم.' : 'عبارت جست‌وجو را تغییر بده.'}</p></div>
         : <div className='mt-5 grid gap-3 md:grid-cols-2 2xl:grid-cols-3'>{filtered.map((school) => <article key={school.id} className='min-w-0 rounded-xl border bg-background p-4 transition-colors hover:border-primary/40'>
-          <div className='flex items-start justify-between gap-3'><div className='min-w-0'><h3 className='truncate font-semibold'>{school.name}</h3><p className='mt-1 text-[11px] text-muted-foreground' dir='ltr'>{school.timezone}</p></div><span className={'shrink-0 rounded-full border px-2.5 py-1 text-[10px] ' + (school.status === 'active' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-muted text-muted-foreground')}>{school.status === 'active' ? 'فعال' : 'غیرفعال'}</span></div>
+          <div className='flex items-start justify-between gap-3'><div className='min-w-0'><Link href={'/dashboard/schools/' + school.id} className='truncate font-semibold hover:text-primary'>{school.name}</Link><p className='mt-1 text-[11px] text-muted-foreground' dir='ltr'>{school.timezone}</p></div><span className={'shrink-0 rounded-full border px-2.5 py-1 text-[10px] ' + (school.status === 'active' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-muted text-muted-foreground')}>{school.status === 'active' ? 'فعال' : 'غیرفعال'}</span></div>
           <div className='mt-4 grid grid-cols-2 gap-3 border-t pt-3 text-xs sm:grid-cols-4'><div><p className='text-muted-foreground'>شعب فعال</p><p className='mt-1 font-semibold tabular-nums'>{fa.format(school.branchCount)}</p></div><div><p className='text-muted-foreground'>سال تحصیلی فعال</p><p className='mt-1 font-semibold tabular-nums'>{fa.format(school.activeYearCount)}</p></div><div><p className='text-muted-foreground'>کلاس‌ها</p><p className='mt-1 font-semibold tabular-nums'>{fa.format(school.classroomCount)}</p></div><div><p className='text-muted-foreground'>دانش‌آموزان</p><p className='mt-1 font-semibold tabular-nums'>{fa.format(school.studentCount)}</p></div></div>
           <p className='mt-3 text-[10px] text-muted-foreground'>ایجادشده در {new Date(school.createdAt).toLocaleDateString('fa-IR')}</p>
         </article>)}</div>}
