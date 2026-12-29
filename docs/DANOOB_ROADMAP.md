@@ -33,6 +33,7 @@ Source of truth for project execution status. Update this file whenever a milest
 - [x] Curriculum ingestion job monitor and processing queue visibility.
 - [x] PDF.js ingestion worker endpoint with safe job claiming, file integrity verification, page/chunk extraction, retry handling and human-review gating.
 - [x] n8n polling workflow created in DanooB Next folder; intentionally inactive pending Preview secrets and storage CORS configuration.
+- [x] Evidence-weighted mastery recomputation function deployed to isolated Neon DEV (`danoob.recompute_student_skill_mastery`), versioned as `20261230_006`; uses source reliability, difficulty, hints and time decay, records confidence and schedules next review.
 
 ## Design governance
 
@@ -41,6 +42,8 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Complete high-fidelity Figma screen-to-code audit for all six panels when Figma MCP access is available; do not infer uninspected screen details.
 
 ## Current milestone — Admin and support console
+
+**Product focus guardrail:** the admin console is an enabling surface, not the product outcome. Learning engine, learner experience and teacher workflows are the primary product; do not let infrastructure or dashboard polish displace them.
 
 ### 1. Organization administration
 - [ ] Branch edit/deactivate and detail management.
@@ -86,7 +89,7 @@ Source of truth for project execution status. Update this file whenever a milest
 - [ ] Baseline diagnostic and learner profile.
 - [ ] Personalized annual/term/weekly/daily plans.
 - [ ] Interactive lessons and adaptive practice.
-- [ ] Mastery confidence and evidence quality.
+- [x] First mastery engine iteration: weighted evidence, confidence and review interval calculation deployed to DEV (v1.0; requires pilot calibration before production use).
 - [ ] Spaced review and remediation.
 - [ ] Above-grade content approval and safeguards.
 
