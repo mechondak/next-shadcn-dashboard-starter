@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getAdminSession } from '@/lib/auth/server';
+import { getCurriculumUploadSession } from '@/lib/auth/server';
 import { getCurriculumStorage } from '@/lib/curriculum-storage';
 
 export const runtime = 'nodejs';
@@ -21,10 +21,9 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const session = await getAdminSession();
-  if (!session) return NextResponse.json({ error: 'دسترسی مجاز نیست.' }, { status: 403 });
-  const user = session.user as typeof session.user & { role?: string };
-  if (!user.id || user.role !== 'admin') return NextResponse.json({ error: 'فقط مدیر کل مجاز به ثبت منبع است.' }, { status: 403 });
+  const session = await getCurriculumUploadSession();
+  if (!session) return NextResponse.json({ error: 'فقط مدیر سامانه یا پشتیبان فعال مدرسه مجاز به ثبت منبع است.' }, { status: 403 });
+  const user = session.user as typeof session.user & { id: string };
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'مشخصات کتاب معتبر نیست.' }, { status: 400 });
   const storage = getCurriculumStorage();
