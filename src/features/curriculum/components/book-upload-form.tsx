@@ -4,6 +4,18 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 const maxBytes = 50 * 1024 * 1024;
+const subjects = [
+  { code: 'IRAN_PERSIAN', name: 'فارسی و نگارش' },
+  { code: 'IRAN_MATHEMATICS', name: 'ریاضی' },
+  { code: 'IRAN_SCIENCE', name: 'علوم تجربی' },
+  { code: 'IRAN_SOCIAL_STUDIES', name: 'مطالعات اجتماعی' },
+  { code: 'IRAN_QURAN', name: 'آموزش قرآن' },
+  { code: 'IRAN_RELIGIOUS_EDUCATION', name: 'هدیه‌های آسمان' },
+  { code: 'IRAN_THINKING_RESEARCH', name: 'تفکر و پژوهش' },
+  { code: 'IRAN_PHYSICAL_EDUCATION', name: 'تربیت‌بدنی' },
+  { code: 'IRAN_ART', name: 'هنر' },
+  { code: 'IRAN_WORK_TECHNOLOGY', name: 'کار و فناوری' }
+];
 function hex(buffer: ArrayBuffer) { return Array.from(new Uint8Array(buffer)).map((value) => value.toString(16).padStart(2, '0')).join(''); }
 
 export default function BookUploadForm() {
@@ -12,6 +24,7 @@ export default function BookUploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [grade, setGrade] = useState('6');
+  const [subjectCode, setSubjectCode] = useState('IRAN_PERSIAN');
   const [academicYear, setAcademicYear] = useState('۱۴۰۵-۱۴۰۶');
   const [track, setTrack] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,7 +54,7 @@ export default function BookUploadForm() {
       setStep('تأیید فایل در مخزن و ایجاد رکورد کتاب و کار پردازش...');
       const finalizeResponse = await fetch('/api/curriculum/uploads/finalize', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ objectKey: presign.objectKey, title: title.trim() || file.name.replace(/\.pdf$/i, ''), grade: Number(grade), academicYear, academicTrack: track || null, originalFilename: file.name, fileSizeBytes: file.size, sha256 })
+        body: JSON.stringify({ objectKey: presign.objectKey, title: title.trim() || file.name.replace(/\.pdf$/i, ''), grade: Number(grade), subjectCode, academicYear, academicTrack: track || null, originalFilename: file.name, fileSizeBytes: file.size, sha256 })
       });
       const finalized = await finalizeResponse.json() as { error?: string; jobId?: string };
       if (!finalizeResponse.ok) throw new Error(finalized.error ?? 'ثبت نهایی کتاب انجام نشد. فایل در مخزن بارگذاری شده است؛ پیش از بارگذاری دوباره، وضعیت را بررسی کن.');
@@ -62,6 +75,7 @@ export default function BookUploadForm() {
       <form onSubmit={upload} className='mt-4 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4'>
         <label className='grid gap-1.5 text-xs font-medium'>عنوان کتاب<input value={title} onChange={(e)=>setTitle(e.target.value)} maxLength={240} placeholder='در صورت خالی بودن، نام فایل استفاده می‌شود' className='h-10 min-w-0 rounded-lg border bg-background px-3 text-sm font-normal outline-none focus:border-primary'/></label>
         <label className='grid gap-1.5 text-xs font-medium'>پایه تحصیلی<select value={grade} onChange={(e)=>setGrade(e.target.value)} className='h-10 rounded-lg border bg-background px-3 text-sm font-normal outline-none focus:border-primary'>{Array.from({length:11},(_,i)=>i+2).map((v)=><option key={v} value={v}>پایه {new Intl.NumberFormat('fa-IR').format(v)}</option>)}</select></label>
+        <label className='grid gap-1.5 text-xs font-medium'>درس<select required value={subjectCode} onChange={(e)=>setSubjectCode(e.target.value)} className='h-10 rounded-lg border bg-background px-3 text-sm font-normal outline-none focus:border-primary'>{subjects.map((subject)=><option key={subject.code} value={subject.code}>{subject.name}</option>)}</select></label>
         <label className='grid gap-1.5 text-xs font-medium'>سال تحصیلی<input required value={academicYear} onChange={(e)=>setAcademicYear(e.target.value)} maxLength={32} className='h-10 rounded-lg border bg-background px-3 text-sm font-normal outline-none focus:border-primary'/></label>
         <label className='grid gap-1.5 text-xs font-medium'>رشته (اختیاری)<input value={track} onChange={(e)=>setTrack(e.target.value)} maxLength={80} placeholder='مثلاً تجربی یا ریاضی' className='h-10 rounded-lg border bg-background px-3 text-sm font-normal outline-none focus:border-primary'/></label>
         <div className='flex min-w-0 flex-col gap-2 sm:col-span-2 xl:col-span-3'>
