@@ -2,8 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const appRoot = join(process.cwd(), 'src/app/dashboard');
-const navPath = join(process.cwd(), 'src/config/nav-config.ts');
-const navSource = readFileSync(navPath, 'utf8');
+const navSource = readFileSync(join(process.cwd(), 'src/config/nav-config.ts'), 'utf8');
 const navUrls = [...navSource.matchAll(/url:\s*'([^']+)'/g)]
   .map((match) => match[1])
   .filter((url) => url.startsWith('/dashboard/'));
@@ -21,16 +20,11 @@ function routePattern(file) {
   const segments = relative(appRoot, file).split(/[\\/]/).slice(0, -1);
   const parts = [];
   for (const segment of segments) {
-    if (segment.startsWith('@') || /^\\(.*\\)$/.test(segment)) continue;
-    if (/^\\[\\[\\.\\.\\..+\\]\\]$/.test(segment)) {
-      parts.push('(?:/.*)?');
-    } else if (/^\\[\\.\\.\\..+\\]$/.test(segment)) {
-      parts.push('/.+');
-    } else if (/^\\[.+\\]$/.test(segment)) {
-      parts.push('/[^/]+');
-    } else {
-      parts.push('/' + segment.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'));
-    }
+    if (segment.startsWith('@') || (segment.startsWith('(') && segment.endsWith(')'))) continue;
+    if (segment.startsWith('[[...') && segment.endsWith(']]')) parts.push('(?:/.*)?');
+    else if (segment.startsWith('[...') && segment.endsWith(']')) parts.push('/.+');
+    else if (segment.startsWith('[') && segment.endsWith(']')) parts.push('/[^/]+');
+    else parts.push('/' + segment);
   }
   return new RegExp('^/dashboard' + parts.join('') + '/?$');
 }
