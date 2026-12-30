@@ -3,7 +3,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getAdminSession } from '@/lib/auth/server';
+import { getCurriculumUploadSession } from '@/lib/auth/server';
 import { getCurriculumStorage } from '@/lib/curriculum-storage';
 
 export const runtime = 'nodejs';
@@ -16,7 +16,7 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!await getAdminSession()) return NextResponse.json({ error: 'دسترسی مجاز نیست.' }, { status: 403 });
+  if (!await getCurriculumUploadSession()) return NextResponse.json({ error: 'فقط مدیر سامانه یا پشتیبان فعال مدرسه مجاز به بارگذاری کتاب است.' }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'فایل باید PDF و حداکثر ۵۰ مگابایت باشد؛ اطلاعات فایل را بررسی کن.' }, { status: 400 });
   const storage = getCurriculumStorage();
