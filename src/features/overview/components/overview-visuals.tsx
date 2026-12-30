@@ -258,3 +258,25 @@ export function OverviewModuleCards({ metrics }: { metrics: OverviewMetrics | nu
 export function OverviewMetricsSummary({ metrics }: { metrics: OverviewMetrics | null }) {
   return <MetricsSummary metrics={metrics} />;
 }
+
+
+export function OverviewWidget({ id, metrics }: { id: string; metrics: OverviewMetrics | null }) {
+  switch (id) {
+    case 'active-students':
+      return <MetricsSummary metrics={metrics} />;
+    case 'grade-distribution':
+      return <GradeDistributionChart metrics={metrics} />;
+    case 'learning-trend':
+      return <TrendChart metrics={metrics} />;
+    case 'mastery-status':
+      return <MasteryStatusChart metrics={metrics} />;
+    case 'skill-status':
+      return <SkillStatusChart metrics={metrics} />;
+    case 'learning-flow':
+      return <LearningFlow metrics={metrics} />;
+    case 'module-cards':
+      return <OverviewModuleCards metrics={metrics} />;
+    default:
+      return null;
+  }
+}
