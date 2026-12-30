@@ -38,6 +38,8 @@ jobs:
             git commit -m "chore: synchronize Bun lockfile"
             HUSKY=0 git push origin HEAD:danoob-foundation
           fi
+      - name: Dashboard route integrity
+        run: node scripts/check-dashboard-routes.mjs
       - name: Type check
         run: bun run typecheck
       - name: Production build
