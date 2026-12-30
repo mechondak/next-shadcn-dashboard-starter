@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
 import type { OverviewMetrics } from '@/features/overview/api/data';
 
 const number = new Intl.NumberFormat('fa-IR');
@@ -218,10 +219,10 @@ export function OverviewVisuals({ metrics }: { metrics: OverviewMetrics | null }
 
 export function OverviewModuleCards({ metrics }: { metrics: OverviewMetrics | null }) {
   const modules = [
-    { title: 'محتوای درسی', detail: metrics ? number.format(metrics.totalBooks) + ' کتاب ثبت شده؛ مخزن خصوصی آماده است و اتصال پردازش به پنل در ادامه انجام می‌شود.' : 'اتصال پایگاه برقرار نیست؛ وضعیت منابع پس از اتصال نمایش داده می‌شود.', state: 'زیرساخت آماده', tone: 'info' },
-    { title: 'نقشه مهارت‌ها', detail: metrics ? number.format(metrics.draftSkills) + ' مهارت پیش‌نویس و ' + number.format(metrics.activeSkills) + ' مهارت فعال؛ انتشار منوط به بازبینی منبع رسمی است.' : 'اتصال پایگاه برقرار نیست؛ وضعیت مهارت‌ها قابل خواندن نیست.', state: 'نیازمند بازبینی', tone: 'warning' },
-    { title: 'هویت دانش‌آموز', detail: metrics ? number.format(metrics.totalStudents) + ' پروفایل فعال در پایگاه؛ اتصال مدیریت و جزئیات دانش‌آموز در حال توسعه است.' : 'اتصال پایگاه برقرار نیست؛ وضعیت پروفایل‌ها قابل خواندن نیست.', state: 'API توسعه آماده', tone: 'success' },
-    { title: 'شواهد و تسلط', detail: metrics ? number.format(metrics.evidenceCount) + ' شاهد و ' + number.format(metrics.masteryCount) + ' رکورد تسلط؛ رابط ثبت و پایش در حال اتصال است.' : 'اتصال پایگاه برقرار نیست؛ داده‌های یادگیری در دسترس نیستند.', state: 'API توسعه آماده', tone: 'success' }
+    { title: 'محتوای درسی', href: '/dashboard/curriculum/books', detail: metrics ? number.format(metrics.totalBooks) + ' کتاب ثبت شده؛ مخزن خصوصی آماده است و اتصال پردازش به پنل در ادامه انجام می‌شود.' : 'اتصال پایگاه برقرار نیست؛ وضعیت منابع پس از اتصال نمایش داده می‌شود.', state: 'زیرساخت آماده', tone: 'info' },
+    { title: 'نقشه مهارت‌ها', href: '/dashboard/curriculum/skills', detail: metrics ? number.format(metrics.draftSkills) + ' مهارت پیش‌نویس و ' + number.format(metrics.activeSkills) + ' مهارت فعال؛ انتشار منوط به بازبینی منبع رسمی است.' : 'اتصال پایگاه برقرار نیست؛ وضعیت مهارت‌ها قابل خواندن نیست.', state: 'نیازمند بازبینی', tone: 'warning' },
+    { title: 'هویت دانش‌آموز', href: '/dashboard/students', detail: metrics ? number.format(metrics.totalStudents) + ' پروفایل فعال در پایگاه؛ اتصال مدیریت و جزئیات دانش‌آموز در حال توسعه است.' : 'اتصال پایگاه برقرار نیست؛ وضعیت پروفایل‌ها قابل خواندن نیست.', state: 'API توسعه آماده', tone: 'success' },
+    { title: 'شواهد و تسلط', href: '/dashboard/coach', detail: metrics ? number.format(metrics.evidenceCount) + ' شاهد و ' + number.format(metrics.masteryCount) + ' رکورد تسلط؛ رابط ثبت و پایش در حال اتصال است.' : 'اتصال پایگاه برقرار نیست؛ داده‌های یادگیری در دسترس نیستند.', state: 'API توسعه آماده', tone: 'success' }
   ];
   return (
     <section className='space-y-3'>
@@ -234,17 +235,20 @@ export function OverviewModuleCards({ metrics }: { metrics: OverviewMetrics | nu
       </div>
       <div className='grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'>
         {modules.map((module, index) => (
-          <article key={module.title} className='group relative min-w-0 overflow-hidden rounded-2xl border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'>
-            <div className='absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/70 via-primary/25 to-transparent' />
-            <div className='flex items-center justify-between gap-2'>
-              <span className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
-                {index === 0 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M5 3h10l4 4v14H5z'/><path d='M14 3v5h5M8 13h8M8 17h8'/></svg> : index === 1 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><circle cx='12' cy='5' r='2'/><circle cx='5' cy='18' r='2'/><circle cx='19' cy='18' r='2'/><path d='M12 7v5M12 12 5 16M12 12l7 4'/></svg> : index === 2 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg> : <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M4 19V5M4 19h17'/><path d='m7 15 4-4 3 3 6-7'/></svg>}
-              </span>
-              <span className={'rounded-full border px-2.5 py-1 text-[10px] ' + (module.tone === 'success' ? 'border-chart-2/20 bg-chart-2/10 text-chart-2' : module.tone === 'warning' ? 'border-chart-3/20 bg-chart-3/10 text-chart-3' : 'border-chart-1/20 bg-chart-1/10 text-chart-1')}>{module.state}</span>
-            </div>
-            <h3 className='mt-4 font-semibold'>{module.title}</h3>
-            <p className='mt-2 text-xs leading-6 text-muted-foreground'>{module.detail}</p>
-          </article>
+          <Link key={module.title} href={module.href} className='group block min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'>
+            <article className='relative h-full min-w-0 overflow-hidden rounded-2xl border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg'>
+              <div className='absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/70 via-primary/25 to-transparent' />
+              <div className='flex items-center justify-between gap-2'>
+                <span className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+                  {index === 0 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M5 3h10l4 4v14H5z'/><path d='M14 3v5h5M8 13h8M8 17h8'/></svg> : index === 1 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><circle cx='12' cy='5' r='2'/><circle cx='5' cy='18' r='2'/><circle cx='19' cy='18' r='2'/><path d='M12 7v5M12 12 5 16M12 12l7 4'/></svg> : index === 2 ? <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg> : <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M4 19V5M4 19h17'/><path d='m7 15 4-4 3 3 6-7'/></svg>}
+                </span>
+                <span className={'rounded-full border px-2.5 py-1 text-[10px] ' + (module.tone === 'success' ? 'border-chart-2/20 bg-chart-2/10 text-chart-2' : module.tone === 'warning' ? 'border-chart-3/20 bg-chart-3/10 text-chart-3' : 'border-chart-1/20 bg-chart-1/10 text-chart-1')}>{module.state}</span>
+              </div>
+              <h3 className='mt-4 font-semibold'>{module.title}</h3>
+              <p className='mt-2 text-xs leading-6 text-muted-foreground'>{module.detail}</p>
+              <span className='mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'>ورود به بخش <span aria-hidden='true'>←</span></span>
+            </article>
+          </Link>
         ))}
       </div>
     </section>
