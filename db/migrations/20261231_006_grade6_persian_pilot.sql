@@ -21,6 +21,7 @@ VALUES
 ('a816b337-ee5b-4d5e-bd7b-40596c893294','IR_FA6_PARAGRAPH_COMPOSITION','بند و متن‌نویسی','تولید بند و متن منسجم با موضوع روشن، توالی منطقی و پیوند مناسب جمله‌ها.',6,'IR_FA_6_1405',3,25,'draft','{"domain":"writing","pilot":"grade6"}'),
 ('a816b337-ee5b-4d5e-bd7b-40596c893294','IR_FA6_ORAL_EXPRESSION','بیان شفاهی و گفت‌وگو','بیان روشن نظر، گوش‌دادن فعال، مشارکت در گفت‌وگو و پاسخ‌گویی متناسب.',6,'IR_FA_6_1405',2,15,'draft','{"domain":"oral_language","pilot":"grade6"}'),
 ('a816b337-ee5b-4d5e-bd7b-40596c893294','IR_FA6_RESEARCH_REFLECTION','پژوهش و اندیشه‌ورزی','طرح پرسش، جست‌وجوی اطلاعات، مقایسه و ارائه نتیجه با استدلال ساده.',6,'IR_FA_6_1405',3,25,'draft','{"domain":"thinking","pilot":"grade6"}')
+('a816b337-ee5b-4d5e-bd7b-40596c893294','IR_FA6_LISTENING_COMPREHENSION','درک شنیداری و گوش‌دادن فعال','دریافت اطلاعات از متن شنیداری، تشخیص نکات اصلی و جزئیات و پاسخ‌گویی متناسب؛ همراه با توجه و گوش‌دادن انتقادی.',6,'IR_FA_6_1405',2,15,'draft','{"domain":"listening","pilot":"grade6","assessment_mode":"audio_prompt_required","source_basis":"پیشگفتار کتاب فارسی ششم؛ قلمرو دریافتی زبان و رمزینه‌های گوش کن و بگو"}')
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO danoob.skill_prerequisites (skill_id, prerequisite_skill_id, required_mastery)
