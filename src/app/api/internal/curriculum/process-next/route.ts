@@ -2,7 +2,6 @@ import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { neon } from '@neondatabase/serverless';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { getCurriculumStorage } from '@/lib/curriculum-storage';
 
 export const runtime = 'nodejs';
@@ -59,6 +58,7 @@ export async function POST(request: Request) {
   const sql = neon(connectionString);
   const workerId = 'danoob-pdf-' + randomUUID();
   let claimed: { id: string; book_id: string; storage_bucket: string; storage_object_key: string; file_size_bytes: number; sha256: string; title: string; grade_level: number; academic_year: string } | undefined;
+  let failureStage: 'claim_job' | 'download_pdf' | 'extract_text' | 'persist_content' = 'claim_job';
   try {
     const rows = await sql`
       WITH candidate AS (
@@ -85,6 +85,7 @@ export async function POST(request: Request) {
     `;
     claimed = rows[0] as typeof claimed;
     if (!claimed) return NextResponse.json({ processed: false, reason: 'queue_empty' });
+    failureStage = 'download_pdf';
     if (claimed.storage_bucket !== storage.bucket) throw new Error('The job references a storage bucket outside the configured development bucket.');
     const object = await storage.client.send(new GetObjectCommand({ Bucket: storage.bucket, Key: claimed.storage_object_key }));
     const bytes = await object.Body?.transformToByteArray();
@@ -98,6 +99,9 @@ export async function POST(request: Request) {
       WHERE id = ${claimed.id} AND worker_id = ${workerId} AND status = 'running'
     `;
 
+    failureStage = 'extract_text';
+    // Do not initialize PDF.js on cold starts or empty queue checks.
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const document = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, disableFontFace: true }).promise;
     const pages: ExtractedPage[] = [];
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
@@ -110,6 +114,7 @@ export async function POST(request: Request) {
     }
     await document.destroy();
 
+    failureStage = 'persist_content';
     const usablePages = pages.filter((page) => page.normalizedText.length >= 20);
     const pagePayload = pages.map((page) => ({
       page_number: page.pageNumber, raw_text: page.rawText, normalized_text: page.normalizedText,
@@ -191,6 +196,6 @@ export async function POST(request: Request) {
       }
       catch (updateError) { console.error('[danoob:curriculum-worker] Could not record failure', updateError); }
     }
-    return NextResponse.json({ error: 'PDF processing failed. The job was returned to the queue or marked failed according to its retry limit.' }, { status: 500 });
+    return NextResponse.json({ error: 'PDF processing failed. The job was returned to the queue or marked failed according to its retry limit.', stage: failureStage }, { status: 500 });
   }
 }
