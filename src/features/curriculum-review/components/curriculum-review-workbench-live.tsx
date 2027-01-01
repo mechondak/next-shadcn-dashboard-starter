@@ -219,6 +219,22 @@ export default function CurriculumReviewWorkbenchLive() {
                   <span className='rounded border px-2 py-1'>وضعیت: {selectedPage?.review_status}</span>
                   <span className='rounded border px-2 py-1'>Confidence: {selectedPage?.confidence ?? '—'}</span>
                 </div>
+                <div className='mt-4 grid gap-2 sm:grid-cols-2'>
+                  <div className='rounded-lg border p-3'>
+                    <div className='mb-2 text-xs font-semibold'>کاندید PG</div>
+                    <pre className='whitespace-pre-wrap text-xs leading-6'>{pgText || 'برای این صفحه خروجی PG به‌صورت مستقل در Neon ثبت نشده است.'}</pre>
+                  </div>
+                  <div className='rounded-lg border p-3'>
+                    <div className='mb-2 text-xs font-semibold'>کاندید Ketab</div>
+                    <pre className='whitespace-pre-wrap text-xs leading-6'>{ketabText || 'برای این صفحه خروجی Ketab به‌صورت مستقل در Neon ثبت نشده است.'}</pre>
+                  </div>
+                </div>
+                {Array.isArray(selectedPage?.warnings) && selectedPage.warnings.length > 0 && (
+                  <div className='mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-6'>
+                    <strong>هشدارهای ثبت‌شده</strong>
+                    <pre className='mt-1 whitespace-pre-wrap'>{JSON.stringify(selectedPage.warnings, null, 2)}</pre>
+                  </div>
+                )}
               </div>
 
               <div className='rounded-xl border bg-card p-3'>
