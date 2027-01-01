@@ -52,21 +52,14 @@ export async function POST(request: Request) {
     const sql = getCurriculumReviewSql();
     const pages = await sql`
       SELECT id FROM danoob.curriculum_book_pages
-      WHERE id = ${item.lineId && z.string().uuid().safeParse(item.lineId).success ? item.lineId : null}::uuid
-        AND book_id = ${item.bookId}::uuid
-        AND page_number = ${item.pageNumber}
-      LIMIT 1
-    `;
-    const pageRows = pages.length ? pages : await sql`
-      SELECT id FROM danoob.curriculum_book_pages
       WHERE book_id = ${item.bookId}::uuid AND page_number = ${item.pageNumber}
       LIMIT 1
     `;
-    if (!pageRows[0]) return NextResponse.json({ error: 'صفحه متعلق به این کتاب نیست.' }, { status: 404 });
+    if (!pages[0]) return NextResponse.json({ error: 'صفحه متعلق به این کتاب نیست.' }, { status: 404 });
 
     const record = await appendReviewDraft({
       ...item,
-      pageId: String(pageRows[0].id),
+      pageId: String(pages[0].id),
       actorUserId: actor.userId,
       actorRole: actor.role
     });
