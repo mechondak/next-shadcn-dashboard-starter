@@ -92,3 +92,55 @@ def assess_line(line_id: str, existing_text: str | None, pg_text: str | None, ke
         preferred = 'pg' if pg_confidence > ketab_confidence else 'ketab'
         reason = 'confidence_gap_only_suggestion'
     return LineQuality(line_id, signals['score'], disagreement, sorted(set(flags)), min(250, priority), bool(flags), preferred, reason)
+
+
+def poetry_visual_order(lines, direction: str = 'rtl', row_tolerance: float = 0.55):
+    """Geometry-only order suggestion; never an automatic semantic decision."""
+    prepared = []
+    for item in lines:
+        box = item.get('bbox') or item.get('bbox_px_300dpi')
+        if not box or len(box) != 4: continue
+        x0, y0, x1, y1 = map(float, box)
+        prepared.append((item, (x0 + x1) / 2, (y0 + y1) / 2, max(1.0, y1 - y0)))
+    prepared.sort(key=lambda x: x[2])
+    rows = []
+    for record in prepared:
+        if not rows:
+            rows.append([record]); continue
+        previous = rows[-1]
+        median_height = sorted(x[3] for x in previous)[len(previous) // 2]
+        if abs(record[2] - sum(x[2] for x in previous) / len(previous)) <= median_height * row_tolerance:
+            previous.append(record)
+        else:
+            rows.append([record])
+    output = []
+    for row in rows:
+        row.sort(key=lambda x: x[1], reverse=(direction == 'rtl'))
+        output.extend(x[0] for x in row)
+    return output
+
+
+def infer_section_candidates(heading_candidates: list[dict[str, Any]], toc_entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Weighted TOC suggestions; every result remains pending human review."""
+    output = []
+    for heading in heading_candidates:
+        raw = heading.get('text') or ''
+        normalized = normalize_for_comparison(raw)
+        ranked = []
+        for entry in toc_entries:
+            title = normalize_for_comparison(entry.get('title', ''))
+            if not title: continue
+            similarity = SequenceMatcher(None, normalized, title, autojunk=False).ratio()
+            score = 0.62 * similarity
+            if heading.get('role') in {'heading', 'title', 'decorative_title'}: score += 0.18
+            if heading.get('near_page_top'): score += 0.08
+            if heading.get('same_page_number'): score += 0.12
+            ranked.append((score, entry))
+        ranked.sort(key=lambda item: item[0], reverse=True)
+        output.append({
+            'heading': raw,
+            'candidate': ranked[0][1] if ranked else None,
+            'weight': round(ranked[0][0], 4) if ranked else 0.0,
+            'status': 'candidate_pending_human_review'
+        })
+    return output
