@@ -99,6 +99,13 @@ export const navGroups: NavGroup[] = [
         shortcut: ['a', 'i'],
         isActive: false,
         items: []
+      },
+      {
+        title: 'Curriculum Review',
+        url: '/dashboard/curriculum-review',
+        icon: 'forms',
+        isActive: false,
+        items: []
       }
     ]
   },
