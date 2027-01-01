@@ -16,7 +16,7 @@ export default function ReviewWorkbench() {
   useEffect(()=>{try{setDrafts(JSON.parse(localStorage.getItem(KEY) || '[]'));}catch{}},[]);
   useEffect(()=>{const saved=drafts.find(d=>d.page===pageNo && d.line===lineNo);setDraft(saved?.text ?? line?.pg ?? '');},[pageNo,lineNo,line,drafts]);
   useEffect(()=>()=>{if(pdfUrl) URL.revokeObjectURL(pdfUrl);},[pdfUrl]);
-  function save(status='draft_saved') {
+  function save(status: Draft['status']='draft_saved') {
     const next=[...drafts.filter(d=>!(d.page===pageNo && d.line===lineNo)),{page:pageNo,line:lineNo,text:draft,status,updatedAt:new Date().toISOString()}];
     setDrafts(next);localStorage.setItem(KEY,JSON.stringify(next));setMessage('پیش‌نویس در همین مرورگر ذخیره شد؛ در Neon ثبت نشده است.');
   }
