@@ -23,7 +23,7 @@
 - A separate persistent test store (for example a dedicated test database or private object-store prefix) requires explicit infrastructure authorization and is not configured by this change.
 
 ## API
-- `GET /api/curriculum/review/books`
+- UI entry point: `/curriculum-review` (admin or active supporter; supporters are limited to books they uploaded).\n- Admin dashboard entry point: `/dashboard/curriculum/review`.\n- `GET /api/curriculum/review/books`
 - `GET /api/curriculum/review/books/:bookId`
 - `GET /api/curriculum/review/books/:bookId/pages/:pageNumber/image`
 - `GET /api/curriculum/review/drafts?bookId=...`
