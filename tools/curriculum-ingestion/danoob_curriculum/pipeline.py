@@ -213,3 +213,16 @@ def process_selected_lines(
                                               config, checkpoint_path, engine_versions=engine_versions)
     finally:
         lock_path.unlink(missing_ok=True)
+
+
+def save_draft_checkpoint(path: str | Path, source_sha: str, pipeline_version: str,
+                          queue: list[dict[str, Any]]) -> None:
+    atomic_json(path, {
+        'source_sha256': source_sha,
+        'pipeline_version': pipeline_version,
+        'status': 'draft_pending_human_review',
+        'review_queue': queue,
+        'database_write': False,
+        'approved': False,
+        'published': False
+    })
