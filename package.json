@@ -25,6 +25,7 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@napi-rs/canvas": "0.1.100",
     "@neon/auth": "^0.10.0",
     "@neondatabase/serverless": "^1.2.2",
     "@sentry/nextjs": "^11.16.0",

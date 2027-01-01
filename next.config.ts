@@ -24,6 +24,14 @@ const baseConfig: NextConfig = {
     ]
   },
   transpilePackages: ['geist'],
+  // Keep the Node-only PDF runtime and native canvas module intact.
+  serverExternalPackages: ['pdfjs-dist', '@napi-rs/canvas'],
+  outputFileTracingIncludes: {
+    '/api/internal/curriculum/process-next': [
+      './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
+      './node_modules/@napi-rs/canvas-linux-*/**/*'
+    ]
+  },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'
   }

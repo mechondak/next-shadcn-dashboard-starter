@@ -129,6 +129,12 @@ export async function POST(request: Request) {
 
     failureStage = 'extract_text';
     // Do not initialize PDF.js on cold starts or empty queue checks.
+    // On serverless Node, PDF.js still initializes DOM geometry for text-only extraction.
+    // Explicitly initialize native implementations before importing the legacy build.
+    const canvas = await import('@napi-rs/canvas');
+    if (typeof globalThis.DOMMatrix === 'undefined') Object.assign(globalThis, { DOMMatrix: canvas.DOMMatrix });
+    if (typeof globalThis.ImageData === 'undefined') Object.assign(globalThis, { ImageData: canvas.ImageData });
+    if (typeof globalThis.Path2D === 'undefined') Object.assign(globalThis, { Path2D: canvas.Path2D });
     const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const document = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, disableFontFace: true }).promise;
     const pages: ExtractedPage[] = [];
