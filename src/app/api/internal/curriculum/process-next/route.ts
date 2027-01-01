@@ -53,7 +53,7 @@ function splitIntoChunks(page: ExtractedPage, bookId: string): Chunk[] {
 export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: 'Unauthorized worker request.' }, { status: 401 });
   const connectionString = process.env.DANOO_DATABASE_URL;
-  const storage = getCurriculumStorage();
+  const storage = getCurriculumStorage('worker');
   if (!connectionString || !storage) return NextResponse.json({ error: 'Worker database or private storage is not configured.' }, { status: 503 });
   const sql = neon(connectionString);
   const workerId = 'danoob-pdf-' + randomUUID();
