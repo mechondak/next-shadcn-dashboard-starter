@@ -5,10 +5,9 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const actor = await getCurriculumReviewActor();
-  if (!actor) return NextResponse.json({ error: 'دسترسی به صف بازبینی مجاز نیست.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
-
   try {
+    const actor = await getCurriculumReviewActor();
+    if (!actor) return NextResponse.json({ error: 'دسترسی به صف بازبینی مجاز نیست.' }, { status: 403, headers: { 'Cache-Control': 'no-store, private' } });
     const sql = getCurriculumReviewSql();
     const rows = await sql`
       SELECT b.id, b.title, b.grade_level, b.academic_year, b.original_filename,
@@ -19,8 +18,8 @@ export async function GET() {
       LIMIT 100
     `;
     return NextResponse.json({ books: rows, actorRole: actor.role }, { headers: { 'Cache-Control': 'no-store, private' } });
-  } catch (error) {
-    console.error('[danoob:curriculum-review] Book list failed', error);
-    return NextResponse.json({ error: 'دریافت کتاب‌ها ممکن نشد؛ اتصال خواندنی بازبینی را بررسی کن.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    console.error('[danoob:curriculum-review] Book list failed');
+    return NextResponse.json({ error: 'دریافت کتاب‌ها ممکن نشد؛ اتصال خواندنی بازبینی را بررسی کن.' }, { status: 503, headers: { 'Cache-Control': 'no-store, private' } });
   }
 }
