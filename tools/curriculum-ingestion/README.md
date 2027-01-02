@@ -1,10 +1,22 @@
 # DanooB curriculum ingestion core — DEV
 
-- Pipeline version: 0.1.1 checkpoint isolation.
-- Source, config, model/runner identities and exact selection are fingerprinted.
-- Cross-book, changed-run, corrupt/legacy, duplicate, foreign or approved checkpoints fail closed and remain untouched.
-- Crop directories are source/run-specific; source DPI and target DPI are explicit.
-- A single-writer lock prevents overlapping checkpoint writes.
-- All results remain pending; this package has no DB adapter and no approval/publish action.
-- The checkpoint API requires explicit pinned `engine_versions` for PG and Ketab.
-- Run: `python -m unittest discover -s tests -v`.
+## Native-first math extraction
+
+- Preserve original PDF glyph IDs, source coordinates, vector IDs and page identity.
+- Native text and geometry are inspected first; no OCR model is invoked by this module.
+- Pages with usable native text remain native-first candidates.
+- OCR is only marked as a selective candidate for replacement glyphs or image-only pages; this code does not execute OCR.
+- ROI proposals are one horizontal row at a time. Large horizontal gaps split columns rather than joining them.
+- Text collisions, cropped glyphs/vectors, incomplete expressions, overlapping source references and nested/multi-level fractions fail closed as `hold`.
+- Empty outlined boxes are represented only as observed blanks; no digit, answer or solution is inferred.
+- Every output is pending; there is no database adapter, approval action or publication path.
+
+## Tests
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=tools/curriculum-ingestion python -m unittest discover -s tools/curriculum-ingestion/tests -v
+```
+
+The CI suite uses synthetic PDFs. Owner-supplied textbooks and extracted page content are not included in this repository.
