@@ -54,11 +54,7 @@ export async function POST(request: Request) {
       JOIN danoob.curriculum_books b ON b.id=p.book_id
       WHERE p.book_id = ${item.bookId}::uuid AND p.page_number = ${item.pageNumber}
         AND lower(b.sha256) = ${canonicalSha(item.sourceSha256)}
-        AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid
-        OR (${actor.role === 'reviewer'}::boolean AND EXISTS (
-          SELECT 1 FROM danoob.curriculum_review_grants g
-          WHERE g.identity_subject = ${actor.userId} AND g.book_id = b.id AND g.revoked_at IS NULL
-        )))
+        AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid)
       LIMIT 1
     `;
     if (!pages[0] || canonicalUuid(String(pages[0].id)) !== canonicalUuid(item.pageId)) return NextResponse.json({ error: 'صفحه متعلق به این کتاب نیست.' }, { status: 404, headers: noStore });
