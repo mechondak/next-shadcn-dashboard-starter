@@ -24,7 +24,11 @@ export async function GET(_request: Request, context: { params: Promise<{ bookId
           b.processing_status, b.verification_status, b.uploaded_by, b.created_at
         FROM danoob.curriculum_books b
         WHERE b.id = ${bookId}::uuid
-          AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid)
+          AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid
+        OR (${actor.role === 'reviewer'}::boolean AND EXISTS (
+          SELECT 1 FROM danoob.curriculum_review_grants g
+          WHERE g.identity_subject = ${actor.userId} AND g.book_id = b.id AND g.revoked_at IS NULL
+        )))
       )
       SELECT to_jsonb(b) AS book,
         COALESCE((
