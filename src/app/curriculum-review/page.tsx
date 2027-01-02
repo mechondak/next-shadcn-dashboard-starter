@@ -16,7 +16,7 @@ export default async function PrivateCurriculumReviewPage() {
       pageTitle='بازبینی خصوصی کتاب'
       pageDescription='دسترسی محدود براساس نقش و مالکیت کتاب؛ ثبت نسخه‌های پیش‌نویس بدون تغییر محتوای اصلی'
     >
-      <CurriculumReviewWorkbenchLive />
+      <CurriculumReviewWorkbenchLive readOnly={actor.role === 'reviewer'} />
     </PageContainer>
   );
 }
