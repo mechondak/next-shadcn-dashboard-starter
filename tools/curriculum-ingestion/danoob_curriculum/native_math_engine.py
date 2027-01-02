@@ -455,3 +455,8 @@ def propose_document_rois(pdf_path, expected_sha256):
         }
     finally:
         doc.close()
+
+
+def propose_rois(page, page_number, source_sha256):
+    """Public page-level entry point; all results remain pending or hold."""
+    return _row_proposals(page, page_number, source_sha256)
