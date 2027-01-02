@@ -7,7 +7,7 @@ export type CurriculumReviewActor = {
   userId: string;
   displayName: string;
   email: string | null;
-  role: 'admin' | 'supporter';
+  role: 'admin' | 'supporter' | 'reviewer';
   appUserId: string | null;
   isAdmin: boolean;
 };
@@ -44,7 +44,23 @@ export async function getCurriculumReviewActor(): Promise<CurriculumReviewActor 
   const { data: session } = await auth.getSession();
   if (!session?.user) return null;
 
-  const user = session.user as typeof session.user & { id: string; role?: string; name?: string | null; email?: string | null };
+  const user = session.user as typeof session.user & { id: string; role?: string; name?: string | null; email?: string | null; emailVerified?: boolean };
+  // A scoped review subject never falls through to the wider admin/supporter path,
+  // even when its grant has been revoked. This grant is usable only on DEV Preview.
+  const sql = getCurriculumReviewSql();
+  const scope = await sql`
+    SELECT EXISTS(SELECT 1 FROM danoob.curriculum_review_grants g WHERE g.identity_subject = ${user.id}) AS restricted,
+      EXISTS(SELECT 1 FROM danoob.curriculum_review_grants g WHERE g.identity_subject = ${user.id} AND g.revoked_at IS NULL) AS active
+  `;
+  if (scope[0]?.restricted) {
+    if (!scope[0].active || user.emailVerified !== true ||
+        process.env.VERCEL_ENV !== 'preview' ||
+        process.env.VERCEL_GIT_COMMIT_REF !== 'danoob-foundation') return null;
+    return {
+      userId: user.id, displayName: user.name || user.email || 'بازبین کتاب',
+      email: user.email ?? null, role: 'reviewer', appUserId: null, isAdmin: false
+    };
+  }
   if (user.role === 'admin') {
     return {
       userId: user.id,
@@ -54,13 +70,6 @@ export async function getCurriculumReviewActor(): Promise<CurriculumReviewActor 
       appUserId: null,
       isAdmin: true
     };
-  }
-
-  let sql;
-  try {
-    sql = getCurriculumReviewSql();
-  } catch {
-    return null;
   }
 
   const rows = await sql`
@@ -98,7 +107,11 @@ export async function getAuthorizedCurriculumBook(
       b.processing_status, b.verification_status, b.uploaded_by, b.created_at
     FROM danoob.curriculum_books b
     WHERE b.id = ${bookId}::uuid
-      AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid)
+      AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid
+        OR (${actor.role === 'reviewer'}::boolean AND EXISTS (
+          SELECT 1 FROM danoob.curriculum_review_grants g
+          WHERE g.identity_subject = ${actor.userId} AND g.book_id = b.id AND g.revoked_at IS NULL
+        )))
     LIMIT 1
   `;
   return (rows[0] as CurriculumBookRecord | undefined) ?? null;

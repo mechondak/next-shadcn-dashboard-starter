@@ -38,7 +38,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
   const actor = await getCurriculumReviewActor();
-  if (!actor) return NextResponse.json({ error: 'دسترسی مجاز نیست.' }, { status: 403, headers: noStore });
+  if (!actor || actor.role === 'reviewer') return NextResponse.json({ error: 'دسترسی مجاز نیست.' }, { status: 403, headers: noStore });
   const parsed = draftSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'اطلاعات پیش‌نویس معتبر نیست.' }, { status: 400, headers: noStore });
 

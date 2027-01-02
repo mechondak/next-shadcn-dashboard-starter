@@ -31,7 +31,7 @@ function objectText(value: unknown): string {
   return '';
 }
 
-export default function CurriculumReviewWorkbenchLive() {
+export default function CurriculumReviewWorkbenchLive({ readOnly = false }: { readOnly?: boolean }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [bookId, setBookId] = useState('');
   const [loadedPages, setLoadedPages] = useState<{scope:string;data:Page[]}|null>(null);
@@ -89,7 +89,7 @@ export default function CurriculumReviewWorkbenchLive() {
       }
     })();
     return () => { cancelled = true; controller.abort(); };
-  }, [bookId,currentBookScope]);
+  }, [bookId,currentBookScope,readOnly]);
 
   useEffect(() => {
     if (!bookId || !selectedPage || !currentPageScope) { setLoadedImage(null); return; }
@@ -111,7 +111,7 @@ export default function CurriculumReviewWorkbenchLive() {
   }, [bookId, currentPageScope]);
 
   const loadDrafts = useCallback(async () => {
-    if (!bookId || !currentBookScope) { setLoadedDrafts(null); return; }
+    if (readOnly || !bookId || !currentBookScope) { setLoadedDrafts(null); return; }
     try {
       const payload = await readJson<{ bookId:string; sourceSha256:string; drafts:Draft[] }>(await fetch(
         '/api/curriculum/review/drafts?bookId=' + encodeURIComponent(bookId),
@@ -142,7 +142,7 @@ export default function CurriculumReviewWorkbenchLive() {
     || objectText((pageStructure as Record<string, unknown>).ketabText);
 
   async function saveDraft() {
-    if (!selectedBook || !selectedPage || !editorReady || saveLock.current) return;
+    if (readOnly || !selectedBook || !selectedPage || !editorReady || saveLock.current) return;
     const targetScope=currentPageScope;
     saveLock.current=true;
     setSaving(true); setError(''); setNotice('');
@@ -173,7 +173,7 @@ export default function CurriculumReviewWorkbenchLive() {
       <section className='flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4'>
         <div>
           <h2 className='font-semibold'>کارگاه بازبینی خصوصی کتاب</h2>
-          <p className='mt-1 text-xs text-muted-foreground'>اطلاعات از API خصوصی و Neon فقط‌خواندنی؛ پیش‌نویس‌ها در مخزن محلی تست ذخیره می‌شوند.</p>
+          <p className='mt-1 text-xs text-muted-foreground'>{readOnly ? 'دسترسی محدود فقط‌خواندنی همین کتاب؛ ثبت و انتشار غیرفعال است.' : 'اطلاعات از API خصوصی و Neon فقط‌خواندنی؛ پیش‌نویس‌ها در مخزن محلی تست ذخیره می‌شوند.'}</p>
         </div>
         <span className='rounded-full border px-3 py-1 text-xs'>DEV · بدون تأیید و انتشار</span>
       </section>
@@ -256,22 +256,22 @@ export default function CurriculumReviewWorkbenchLive() {
 
               <div className='rounded-xl border bg-card p-3'>
                 <h3 className='mb-3 font-semibold'>پیش‌نویس بازبین</h3>
-                <textarea disabled={!editorReady || saving} value={editorReady ? draftText : ''} onChange={(event) => setDraftText(event.target.value)} rows={9}
+                <textarea disabled={readOnly || !editorReady || saving} value={editorReady ? draftText : ''} onChange={(event) => setDraftText(event.target.value)} rows={9}
                   className='w-full rounded-lg border bg-background p-3 text-sm leading-7 outline-none focus:ring-2 focus:ring-primary'
                   placeholder='متن اصلاح‌شده را با تطبیق تصویر وارد کنید...' />
                 <label className='mt-3 grid gap-1 text-xs font-medium'>
                   یادداشت بازبین
-                  <input disabled={!editorReady || saving} value={editorReady ? note : ''} onChange={(event) => setNote(event.target.value)} maxLength={2000} className='h-10 rounded-lg border bg-background px-3 text-sm font-normal' />
+                  <input disabled={readOnly || !editorReady || saving} value={editorReady ? note : ''} onChange={(event) => setNote(event.target.value)} maxLength={2000} className='h-10 rounded-lg border bg-background px-3 text-sm font-normal' />
                 </label>
                 <label className='mt-3 grid gap-1 text-xs font-medium'>
                   وضعیت پیش‌نویس
-                  <select disabled={!editorReady || saving} value={editorReady ? status : 'draft_saved'} onChange={(event) => setStatus(event.target.value as typeof status)} className='h-10 rounded-lg border bg-background px-3 text-sm'>
+                  <select disabled={readOnly || !editorReady || saving} value={editorReady ? status : 'draft_saved'} onChange={(event) => setStatus(event.target.value as typeof status)} className='h-10 rounded-lg border bg-background px-3 text-sm'>
                     <option value='draft_saved'>پیش‌نویس ذخیره‌شده</option>
                     <option value='second_review_required'>نیازمند بازبینی دوم</option>
                     <option value='decorative_no_body_text'>صفحه تزئینی / بدون متن بدنه</option>
                   </select>
                 </label>
-                <button onClick={() => void saveDraft()} disabled={saving || !editorReady}
+                <button onClick={() => void saveDraft()} disabled={readOnly || saving || !editorReady}
                   className='mt-3 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-50'>
                   {saving ? 'در حال ذخیره...' : 'ثبت نسخه جدید پیش‌نویس'}
                 </button>

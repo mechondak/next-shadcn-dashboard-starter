@@ -29,7 +29,11 @@ export async function GET(request: Request, context: { params: Promise<{ bookId:
       SELECT p.id FROM danoob.curriculum_book_pages p JOIN danoob.curriculum_books b ON b.id=p.book_id
       WHERE p.book_id = ${bookId}::uuid AND p.page_number = ${pageNumber}
         AND lower(b.sha256)=${requestedSha.toLowerCase()}
-        AND (${actor.isAdmin}::boolean OR b.uploaded_by=${actor.appUserId}::uuid)
+        AND (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid
+        OR (${actor.role === 'reviewer'}::boolean AND EXISTS (
+          SELECT 1 FROM danoob.curriculum_review_grants g
+          WHERE g.identity_subject = ${actor.userId} AND g.book_id = b.id AND g.revoked_at IS NULL
+        )))
       LIMIT 1
     `;
     if (!pages[0] || String(pages[0].id).toLowerCase()!==requestedPageId.toLowerCase()) return NextResponse.json({ error: 'صفحه پیدا نشد.' }, { status: 404, headers: {'Cache-Control':'no-store'} });
