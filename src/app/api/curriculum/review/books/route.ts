@@ -13,7 +13,11 @@ export async function GET() {
       SELECT b.id, b.title, b.grade_level, b.academic_year, b.original_filename,
         b.sha256, b.page_count, b.processing_status, b.verification_status, b.created_at
       FROM danoob.curriculum_books b
-      WHERE (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid)
+      WHERE (${actor.isAdmin}::boolean OR b.uploaded_by = ${actor.appUserId}::uuid
+        OR (${actor.role === 'reviewer'}::boolean AND EXISTS (
+          SELECT 1 FROM danoob.curriculum_review_grants g
+          WHERE g.identity_subject = ${actor.userId} AND g.book_id = b.id AND g.revoked_at IS NULL
+        )))
       ORDER BY b.created_at DESC
       LIMIT 100
     `;
