@@ -1,11 +1,21 @@
 import PageContainer from '@/components/layout/page-container';
-import { getCurriculumReviewQueue } from '@/features/operations/api/data';
-import { CurriculumReviewQueue } from '@/features/operations/components/operations-queues';
+import { getAdminSession } from '@/lib/auth/server';
+import { redirect } from 'next/navigation';
+import CurriculumReviewWorkbenchLive from '@/features/curriculum-review/components/curriculum-review-workbench-live';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'بازبینی محتوای آموزشی | دانوب' };
+export const metadata = { title: 'بازبینی خصوصی کتاب | دانوب', robots: { index: false, follow: false } };
 
 export default async function CurriculumReviewPage() {
-  const chunks = await getCurriculumReviewQueue();
-  return <PageContainer pageTitle='بازبینی محتوای آموزشی' pageDescription='کنترل انسانی متن استخراج‌شده از کتاب‌های درسی پیش از استفاده در آموزش'><CurriculumReviewQueue chunks={chunks} /></PageContainer>;
+  const session = await getAdminSession();
+  if (!session) redirect('/auth/access-denied');
+
+  return (
+    <PageContainer
+      pageTitle='بازبینی خصوصی کتاب'
+      pageDescription='مشاهده کتاب‌های مجاز، تطبیق تصویر و متن، و ثبت نسخه‌های پیش‌نویس بدون تغییر محتوای اصلی'
+    >
+      <CurriculumReviewWorkbenchLive />
+    </PageContainer>
+  );
 }

@@ -1,0 +1,44 @@
+name: Curriculum review DEV validation
+
+on:
+  push:
+    branches:
+      - dev/curriculum-review-api-drafts-v0.2
+  pull_request:
+    branches:
+      - danoob-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  python-isolation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF test dependency
+        run: python -m pip install -r tools/curriculum-ingestion/requirements-test.txt
+      - name: Run quality and checkpoint isolation tests
+        env:
+          PYTHONPATH: tools/curriculum-ingestion
+        run: python -m unittest discover -s tools/curriculum-ingestion/tests -v
+
+  frontend-validation:
+    runs-on: ubuntu-latest
+    env:
+      NEON_AUTH_BASE_URL: https://ep-empty-band-blrjrfe3.neonauth.c-17.us-east-1.aws.neon.tech/neondb/auth
+      NEON_AUTH_COOKIE_SECRET: ci-only-secret-for-build-validation-not-used-in-deploy-2026-12-29
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Type check
+        run: bun run typecheck
+      - name: Production build
+        run: bun run build
